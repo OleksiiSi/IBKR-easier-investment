@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ETF Allocation Calculator</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Rate bar */
+    .rate-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+
+    .rate-bar .rates {
+      display: flex;
+      gap: 1.25rem;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .rate-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-live {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-manual {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .btn-refresh {
+      padding: 0.35rem 0.85rem;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: none;
+      color: #374151;
+      white-space: nowrap;
+    }
+
+    .btn-refresh:hover {
+      background: #f3f4f6;
+    }
+
+    /* Banners */
+    .error-banner {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .form-error {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+
+    /* Manual rate inputs */
+    .manual-rates {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .manual-rates p {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 0.75rem;
+    }
+
+    .manual-rate-fields {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-group label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .field-group input[type="text"] {
+      width: 140px;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* Main input row */
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .input-row .field-group {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .input-row label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #374151;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .input-row input[type="number"] {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      padding: 0.55rem 1.4rem;
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: #1e40af;
+    }
+
+    /* Results table */
+    .results {
+      margin-top: 1rem;
+    }
+
+    .results h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #374151;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      font-size: 0.9rem;
+    }
+
+    thead tr {
+      background: #f9fafb;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.65rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafafa;
+    }
+
+    .ticker {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.82rem;
+      background: #f3f4f6;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      color: #374151;
+    }
+
+    .amount {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .native-amount {
+      font-weight: 600;
+      color: #111;
+    }
+
+    .rate-source {
+      font-size: 0.75rem;
+    }
+
+    .totals-row td {
+      font-weight: 600;
+      background: #f9fafb;
+      border-top: 2px solid #e5e7eb;
+    }
+
+    /* IBKR auth bar */
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+
+    .auth-bar .status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .status-dot.ok {
+      background: #10b981;
+    }
+
+    .status-dot.bad {
+      background: #ef4444;
+    }
+
+    .btn-login {
+      padding: 0.4rem 1rem;
+      background: #111827;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-login:hover {
+      background: #1f2937;
+    }
+
+    .auth-note {
+      width: 100%;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>ETF Allocation Calculator</h1>
+
+    {# ── IBKR auth bar ── #}
+    <div class="auth-bar" id="auth-bar">
+      <div class="status">
+        <span class="status-dot" id="auth-dot"></span>
+        <span id="auth-text">Checking IBKR connection…</span>
+      </div>
+      <button type="button" class="btn-login" id="auth-login-btn" style="display:none"
+        onclick="openIbkrLogin()">Login to IBKR</button>
+      <div class="auth-note" id="auth-note" style="display:none">
+        Note: you cannot be logged into your IBKR account elsewhere while authenticating through this gateway.
+      </div>
+    </div>
+
+    <script>
+      const SLOW_POLL_MS = 10000;
+      const FAST_POLL_MS = 750;
+
+      let loginPopup = null;
+      let pollTimer = null;
+      let pollIntervalMs = SLOW_POLL_MS;
+
+      function openIbkrLogin() {
+        const w = 500, h = 700;
+        const left = window.screenX + (window.outerWidth - w) / 2;
+        const top = window.screenY + (window.outerHeight - h) / 2;
+
+        loginPopup = window.open(
+          'https://localhost:5000',
+          'ibkr-login',
+          `width=${w},height=${h},left=${left},top=${top}`
+        );
+
+        setPollInterval(FAST_POLL_MS);
+      }
+
+      function setPollInterval(ms) {
+        if (pollIntervalMs === ms && pollTimer) return;
+
+        pollIntervalMs = ms;
+        
+        if (pollTimer) clearInterval(pollTimer);
+        
+        pollTimer = setInterval(refreshAuthStatus, ms);
+      }
+
+      async function refreshAuthStatus() {
+        const dot = document.getElementById('auth-dot');
+        const text = document.getElementById('auth-text');
+        const btn = document.getElementById('auth-login-btn');
+        const note = document.getElementById('auth-note');
+
+        // If popup was closed manually, drop back to slow poll.
+        if (loginPopup && loginPopup.closed) {
+          loginPopup = null;
+          setPollInterval(SLOW_POLL_MS);
+        }
+
+        try {
+          const r = await fetch('/ibkr/auth/status', { cache: 'no-store' });
+          const s = await r.json();
+
+          if (s.authenticated) {
+            dot.className = 'status-dot ok';
+            text.textContent = 'Connected to IBKR';
+            btn.style.display = 'none';
+            note.style.display = 'none';
+
+            if (loginPopup && !loginPopup.closed) {
+              loginPopup.close();
+              loginPopup = null;
+            }
+
+            setPollInterval(SLOW_POLL_MS);
+
+          } else {
+            dot.className = 'status-dot bad';
+            text.textContent = s.error ? ('Not connected — ' + s.error) : 'Not connected to IBKR';
+            btn.style.display = 'inline-block';
+            note.style.display = 'block';
+          }
+          
+        } catch (e) {
+          dot.className = 'status-dot bad';
+          text.textContent = 'Status check failed';
+          btn.style.display = 'inline-block';
+          note.style.display = 'block';
+        }
+      }
+
+      refreshAuthStatus();
+      setPollInterval(SLOW_POLL_MS);
+    </script>
+
+    {# ── Error banners ── #}
+    {% if form_error %}
+    <div class="form-error">{{ form_error }}</div>
+    {% endif %}
+
+    <div class="error-banner" id="rate-load-error" style="display:none"></div>
+
+    {# ── Main form ── #}
+    <form method="post">
+      <div class="manual-rates">
+        <div class="manual-rate-fields">
+          <div class="field-group">
+            <label for="eur_rate">PLN &rarr; EUR rate</label>
+            <input type="text" id="eur_rate" name="eur_rate" placeholder="e.g. 0.2320"
+              value="{{ eur_rate }}" required>
+          </div>
+          <div class="field-group">
+            <label for="usd_rate">PLN &rarr; USD rate</label>
+            <input type="text" id="usd_rate" name="usd_rate" placeholder="e.g. 0.2510"
+              value="{{ usd_rate }}" required>
+          </div>
+          <div class="field-group" style="justify-content: flex-end;">
+            <button type="button" class="btn-refresh" id="load-rates-btn" onclick="loadRatesFromIbkr()">
+              &#8635; Load rates from IBKR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="field-group">
+          <label for="total_pln">Amount to invest (PLN)</label>
+          <input type="number" id="total_pln" name="total_pln" min="1" step="0.01" placeholder="e.g. 5000"
+            value="{{ total_pln if total_pln else '' }}" required>
+        </div>
+        <button type="submit" class="btn-primary">Calculate</button>
+      </div>
+    </form>
+
+    <script>
+      async function loadRatesFromIbkr() {
+        const btn = document.getElementById('load-rates-btn');
+        const errEl = document.getElementById('rate-load-error');
+        const original = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Loading…';
+        errEl.style.display = 'none';
+        try {
+          const r = await fetch('/ibkr/rates', { cache: 'no-store' });
+          const s = await r.json();
+          if (s.status === 'ok' && s.result) {
+            document.getElementById('eur_rate').value = s.result.EUR;
+            document.getElementById('usd_rate').value = s.result.USD;
+          } else {
+            errEl.innerHTML = '<strong>Could not load rates:</strong> ' + (s.error_message || 'unknown error');
+            errEl.style.display = 'block';
+          }
+        } catch (e) {
+          errEl.innerHTML = '<strong>Could not load rates:</strong> ' + e;
+          errEl.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = original;
+        }
+      }
+    </script>
+
+    {# ── Results table ── #}
+    {% if results %}
+    <div class="results">
+      <h2>Allocation for {{ "%.2f"|format(total_pln) }} PLN</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ETF</th>
+            <th>Ticker</th>
+            <th>Allocation</th>
+            <th>PLN amount</th>
+            <th>Native currency</th>
+            <th>Rate used</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in results %}
+          <tr>
+            <td>{{ row.name }}</td>
+            <td><span class="ticker">{{ row.ticker }}</span></td>
+            <td>{{ (row.allocation * 100) | int }}%</td>
+            <td class="amount">{{ "%.2f"|format(row.pln_allocated) }} PLN</td>
+            <td class="amount native-amount">{{ "%.2f"|format(row.native_amount) }} {{ row.currency }}</td>
+            <td class="rate-source">{{ row.rate }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="totals-row">
+            <td colspan="3">Total</td>
+            <td class="amount">{{ "%.2f"|format(total_pln) }} PLN</td>
+            <td class="amount native-amount">
+              {% for ccy, amount in native_totals.items() %}
+              {{ "%.2f"|format(amount) }} {{ ccy }}{% if not loop.last %}<br>{% endif %}
+              {% endfor %}
+            </td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</body>
+
+</html>
