@@ -2,16 +2,22 @@ services:
   ibkr-gateway:
     build:
       context: ./services/ibkr-gateway
-    ports:
-      - "5000:5000"
     restart: unless-stopped
 
-  web:
+  api:
     build:
-      context: .
-    ports:
-      - "8080:8080"
+      context: ./api
     depends_on:
       - ibkr-gateway
     environment:
-      IBKR_GATEWAY_URL: https://ibkr-gateway:5000
+      IBKR_GATEWAY_URL: http://ibkr-gateway:5000
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    ports:
+      - "8080:8080"
+      - "5000:5000"
+    depends_on:
+      - api

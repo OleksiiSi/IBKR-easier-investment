@@ -1,17 +1,14 @@
 import os
 import threading
 import time
-from typing import Any, Optional
+from typing import Any
 
 import requests
-import urllib3
-from flask import Flask, jsonify, render_template, request
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-IBKR_GATEWAY_URL: str = os.environ.get("IBKR_GATEWAY_URL", "https://ibkr-gateway:5000")
+IBKR_GATEWAY_URL: str = os.environ.get("IBKR_GATEWAY_URL", "http://ibkr-gateway:5000")
 TICKLE_INTERVAL_SECONDS: int = 55
 
 
@@ -19,7 +16,7 @@ def ibkr_auth_status() -> dict[str, Any]:
     try:
         resp = requests.get(
             f"{IBKR_GATEWAY_URL}/v1/api/iserver/auth/status",
-            verify=False,
+
             timeout=5,
         )
 
@@ -40,17 +37,17 @@ def tickle_loop() -> None:
             continue
         
         try:
-            requests.post(f"{IBKR_GATEWAY_URL}/v1/api/tickle", verify=False, timeout=5)
+            requests.post(f"{IBKR_GATEWAY_URL}/v1/api/tickle", timeout=5)
         except requests.exceptions.RequestException:
             pass
 
 
-@app.route("/ibkr/auth/status")
+@app.route("/api/ibkr/auth/status")
 def ibkr_auth_status_route() -> Any:
     return jsonify(ibkr_auth_status())
 
 
-@app.route("/ibkr/rates")
+@app.route("/api/ibkr/rates")
 def ibkr_rates_route() -> Any:
     return jsonify(fetch_rates())
 
@@ -72,7 +69,7 @@ def fetch_rates() -> dict[str, Any]:
             resp = requests.get(
                 f"{IBKR_GATEWAY_URL}/v1/api/iserver/exchangerate",
                 params={"source": "PLN", "target": ccy},
-                verify=False,
+    
                 timeout=5,
             )
             resp.raise_for_status()
@@ -114,45 +111,21 @@ def calculate(total_pln: float, rates: dict[str, float]) -> list[dict[str, Any]]
     return results
 
 
-@app.route("/", methods=["GET", "POST"])
-def index() -> str:
-    if request.method == "GET":
-        return render_template(
-            "index.html",
-            eur_rate="",
-            usd_rate="",
-            total_pln="",
-            results=None,
-        )
-
-    total_pln_str: str = request.form.get("total_pln", "").strip()
-    eur_rate_str: str = request.form.get("eur_rate", "").strip()
-    usd_rate_str: str = request.form.get("usd_rate", "").strip()
-
-    def re_render(form_error: str) -> str:
-        return render_template(
-            "index.html",
-            eur_rate=eur_rate_str,
-            usd_rate=usd_rate_str,
-            total_pln=total_pln_str,
-            results=None,
-            form_error=form_error,
-        )
+@app.route("/api/calculate", methods=["POST"])
+def calculate_route() -> Any:
+    body = request.get_json()
+    if not body:
+        return jsonify({"error": "Request body must be JSON"}), 400
 
     try:
-        total_pln: float = float(total_pln_str.replace(",", "."))
-        if total_pln <= 0:
-            raise ValueError
-    except ValueError:
-        return re_render("Please enter a valid positive PLN amount.")
+        total_pln = float(body.get("total_pln", 0))
+        eur_rate = float(body.get("eur_rate", 0))
+        usd_rate = float(body.get("usd_rate", 0))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid numeric values"}), 400
 
-    try:
-        eur_rate: float = float(eur_rate_str.replace(",", "."))
-        usd_rate: float = float(usd_rate_str.replace(",", "."))
-        if eur_rate <= 0 or usd_rate <= 0:
-            raise ValueError
-    except ValueError:
-        return re_render("Please enter valid positive values for both exchange rates.")
+    if total_pln <= 0 or eur_rate <= 0 or usd_rate <= 0:
+        return jsonify({"error": "All values must be positive numbers"}), 400
 
     rates = {"EUR": eur_rate, "USD": usd_rate}
     results = calculate(total_pln, rates)
@@ -161,14 +134,11 @@ def index() -> str:
     for row in results:
         native_totals[row["currency"]] = native_totals.get(row["currency"], 0.0) + row["native_amount"]
 
-    return render_template(
-        "index.html",
-        eur_rate=eur_rate_str,
-        usd_rate=usd_rate_str,
-        total_pln=total_pln,
-        results=results,
-        native_totals=native_totals,
-    )
+    return jsonify({
+        "total_pln": total_pln,
+        "results": results,
+        "native_totals": native_totals,
+    })
 
 
 if __name__ == "__main__":

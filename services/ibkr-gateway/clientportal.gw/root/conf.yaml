@@ -2,7 +2,7 @@
     proxyRemoteSsl: true
     proxyRemoteHost: "https://api.ibkr.com"
     listenPort: 5000
-    listenSsl: true
+    listenSsl: false
     ccp: false
     svcEnvironment: "v1"
     sslCert: "vertx.jks"
@@ -18,9 +18,6 @@
     cors:
         origin.allowed: "*"
         allowCredentials: false
-    webApps:
-        - name: "demo"
-          index: "index.html"
     ips:
       allow:
         - 192.*
