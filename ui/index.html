@@ -521,7 +521,7 @@
         }
 
         try {
-          const r = await fetch('/api/calculate', {
+          const r = await fetch('/api/portfolio/calculate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ total_pln: totalPln, eur_rate: eurRate, usd_rate: usdRate }),

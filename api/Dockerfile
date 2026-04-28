@@ -8,8 +8,8 @@ RUN pip install --no-cache-dir poetry && \
 COPY pyproject.toml poetry.lock ./
 RUN poetry install --no-interaction --no-root
 
-COPY app.py ./
+COPY . ./
 
 EXPOSE 8080
 
-CMD ["python", "app.py"]
+CMD ["sh", "entrypoint.sh"]
