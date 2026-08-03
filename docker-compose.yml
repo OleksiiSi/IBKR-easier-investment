@@ -4,13 +4,32 @@ services:
       context: ./services/ibkr-gateway
     restart: unless-stopped
 
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: imt_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d imt_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     build:
       context: ./api
     depends_on:
-      - ibkr-gateway
+      ibkr-gateway:
+        condition: service_started
+      db:
+        condition: service_healthy
     environment:
       IBKR_GATEWAY_URL: http://ibkr-gateway:5000
+      DATABASE_URL: postgres://admin:${POSTGRES_PASSWORD:?}@db:5432/imt_db
 
   nginx:
     build:
@@ -21,3 +40,6 @@ services:
       - "5000:5000"
     depends_on:
       - api
+
+volumes:
+  db-data:

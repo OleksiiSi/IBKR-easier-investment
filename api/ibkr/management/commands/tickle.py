@@ -1,10 +1,9 @@
 import time
 
-import requests
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from ibkr.client import ibkr_auth_status
+from ibkr.client import IBKRAPIClient
 
 
 class Command(BaseCommand):
@@ -12,16 +11,13 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         self.stdout.write("Starting IBKR tickle loop...")
+
+        client = IBKRAPIClient()
+
         while True:
             time.sleep(settings.TICKLE_INTERVAL_SECONDS)
 
-            if not ibkr_auth_status().get("authenticated"):
+            if not client.auth_status().get("authenticated"):
                 continue
 
-            try:
-                requests.post(
-                    f"{settings.IBKR_GATEWAY_URL}/v1/api/tickle",
-                    timeout=5,
-                )
-            except requests.exceptions.RequestException:
-                pass
+            client.tickle()
