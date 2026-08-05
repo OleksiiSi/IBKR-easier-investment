@@ -30,5 +30,19 @@ DATABASES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+}
+
 IBKR_GATEWAY_URL = os.environ.get("IBKR_GATEWAY_URL", "http://ibkr-gateway:5000")
 TICKLE_INTERVAL_SECONDS = int(os.environ.get("TICKLE_INTERVAL_SECONDS", "55"))
