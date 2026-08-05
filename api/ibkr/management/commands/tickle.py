@@ -1,4 +1,5 @@
 import time
+from typing import Any
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
@@ -10,7 +11,7 @@ from ibkr.exceptions import IBKRGatewayError
 class Command(BaseCommand):
     help = "Sends periodic tickle requests to keep the IBKR gateway session alive."
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         self.stdout.write("Starting IBKR tickle loop...")
 
         client = IBKRAPIClient()

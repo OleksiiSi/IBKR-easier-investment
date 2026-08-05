@@ -1,7 +1,8 @@
 import json
 import logging
+from typing import Any
 
-from django.http import JsonResponse
+from django.http import HttpRequest, JsonResponse
 from django.views import View
 
 from ibkr.client import IBKRAPIClient
@@ -14,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 class CalculateView(View):
-    def post(self, request):
+    def post(self, request: HttpRequest) -> JsonResponse:
         try:
             body = json.loads(request.body)
         except (json.JSONDecodeError, ValueError):
@@ -58,7 +59,7 @@ class CalculateView(View):
 
 
 class SyncView(View):
-    def post(self, request):
+    def post(self, request: HttpRequest) -> JsonResponse:
         client = IBKRAPIClient()
 
         try:
@@ -77,12 +78,12 @@ class SyncView(View):
         return JsonResponse({"status": "ok"})
 
     @staticmethod
-    def _ensure_authenticated(client):
+    def _ensure_authenticated(client: IBKRAPIClient) -> None:
         if not client.auth_status().get("authenticated"):
             raise SyncError(JsonResponse({"error": "Not authenticated with IBKR gateway"}, status=401))
 
     @staticmethod
-    def _fetch_accounts(client):
+    def _fetch_accounts(client: IBKRAPIClient) -> list[dict[str, Any]]:
         try:
             return client.fetch_portfolio_accounts()
         except IBKRGatewayError as exception:
@@ -90,12 +91,12 @@ class SyncView(View):
             raise SyncError(JsonResponse({"error": "Could not sync with IBKR gateway"}, status=502)) from exception
 
     @staticmethod
-    def _upsert_account(account_id):
+    def _upsert_account(account_id: str) -> IBKRAccount:
         ibkr_account, _ = IBKRAccount.objects.update_or_create(account_id=account_id)
         return ibkr_account
 
     @staticmethod
-    def _sync_instruments_and_positions(client, ibkr_account):
+    def _sync_instruments_and_positions(client: IBKRAPIClient, ibkr_account: IBKRAccount) -> None:
         try:
             positions = client.fetch_positions(ibkr_account.account_id)
         except IBKRGatewayError as exception:
@@ -124,7 +125,7 @@ class SyncView(View):
             )
 
     @staticmethod
-    def _sync_cash_balances(client, ibkr_account):
+    def _sync_cash_balances(client: IBKRAPIClient, ibkr_account: IBKRAccount) -> None:
         try:
             ledger = client.fetch_ledger(ibkr_account.account_id)
         except IBKRGatewayError as exception:
@@ -143,7 +144,7 @@ class SyncView(View):
 
 
 class PortfolioView(View):
-    def get(self, request):
+    def get(self, request: HttpRequest) -> JsonResponse:
         positions = Position.objects.select_related("account", "instrument").all()
 
         return JsonResponse({
@@ -165,7 +166,7 @@ class PortfolioView(View):
 
 
 class CashBalancesView(View):
-    def get(self, request):
+    def get(self, request: HttpRequest) -> JsonResponse:
         cash_balances = CashBalance.objects.select_related("account").all()
 
         return JsonResponse({
