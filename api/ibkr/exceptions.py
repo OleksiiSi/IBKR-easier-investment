@@ -1,0 +1,2 @@
+class IBKRGatewayError(Exception):
+    pass

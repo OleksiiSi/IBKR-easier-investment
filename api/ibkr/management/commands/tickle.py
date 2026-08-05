@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from ibkr.client import IBKRAPIClient
+from ibkr.exceptions import IBKRGatewayError
 
 
 class Command(BaseCommand):
@@ -20,4 +21,7 @@ class Command(BaseCommand):
             if not client.auth_status().get("authenticated"):
                 continue
 
-            client.tickle()
+            try:
+                client.tickle()
+            except IBKRGatewayError:
+                continue

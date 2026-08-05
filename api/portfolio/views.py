@@ -1,12 +1,16 @@
 import json
+import logging
 
 from django.http import JsonResponse
 from django.views import View
 
 from ibkr.client import IBKRAPIClient
+from ibkr.exceptions import IBKRGatewayError
 from ibkr.models import IBKRAccount
 from portfolio.exceptions import SyncError
 from portfolio.models import CashBalance, Instrument, Position, get_portfolio
+
+logger = logging.getLogger(__name__)
 
 
 class CalculateView(View):
@@ -79,11 +83,11 @@ class SyncView(View):
 
     @staticmethod
     def _fetch_accounts(client):
-        accounts_response = client.fetch_portfolio_accounts()
-        if accounts_response["status"] != "ok":
-            raise SyncError(JsonResponse({"error": accounts_response["error_message"]}, status=502))
-
-        return accounts_response["result"]
+        try:
+            return client.fetch_portfolio_accounts()
+        except IBKRGatewayError as exception:
+            logger.error("Portfolio sync failed while fetching accounts: %s", exception)
+            raise SyncError(JsonResponse({"error": "Could not sync with IBKR gateway"}, status=502)) from exception
 
     @staticmethod
     def _upsert_account(account_id):
@@ -92,11 +96,13 @@ class SyncView(View):
 
     @staticmethod
     def _sync_instruments_and_positions(client, ibkr_account):
-        positions_response = client.fetch_positions(ibkr_account.account_id)
-        if positions_response["status"] != "ok":
-            raise SyncError(JsonResponse({"error": positions_response["error_message"]}, status=502))
+        try:
+            positions = client.fetch_positions(ibkr_account.account_id)
+        except IBKRGatewayError as exception:
+            logger.error("Portfolio sync failed while fetching positions: %s", exception)
+            raise SyncError(JsonResponse({"error": "Could not sync with IBKR gateway"}, status=502)) from exception
 
-        for position_data in positions_response["result"]:
+        for position_data in positions:
             instrument, _ = Instrument.objects.update_or_create(
                 conid=position_data["conid"],
                 defaults={
@@ -119,11 +125,13 @@ class SyncView(View):
 
     @staticmethod
     def _sync_cash_balances(client, ibkr_account):
-        ledger_response = client.fetch_ledger(ibkr_account.account_id)
-        if ledger_response["status"] != "ok":
-            raise SyncError(JsonResponse({"error": ledger_response["error_message"]}, status=502))
+        try:
+            ledger = client.fetch_ledger(ibkr_account.account_id)
+        except IBKRGatewayError as exception:
+            logger.error("Portfolio sync failed while fetching ledger: %s", exception)
+            raise SyncError(JsonResponse({"error": "Could not sync with IBKR gateway"}, status=502)) from exception
 
-        for currency_code, ledger_data in ledger_response["result"].items():
+        for currency_code, ledger_data in ledger.items():
             if currency_code == "BASE":
                 continue
 
