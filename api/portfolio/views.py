@@ -132,3 +132,42 @@ class SyncView(View):
                 currency=currency_code,
                 defaults={"amount": ledger_data.get("cashbalance", 0)},
             )
+
+
+class PortfolioView(View):
+    def get(self, request):
+        positions = Position.objects.select_related("account", "instrument").all()
+
+        return JsonResponse({
+            "positions": [
+                {
+                    "account_id": position.account.account_id,
+                    "ticker": position.instrument.ticker,
+                    "name": position.instrument.name,
+                    "currency": position.instrument.currency,
+                    "exchange": position.instrument.exchange,
+                    "instrument_type": position.instrument.instrument_type,
+                    "quantity": position.quantity,
+                    "market_value": position.market_value,
+                    "fetched_at": position.fetched_at.isoformat(),
+                }
+                for position in positions
+            ],
+        })
+
+
+class CashBalancesView(View):
+    def get(self, request):
+        cash_balances = CashBalance.objects.select_related("account").all()
+
+        return JsonResponse({
+            "cash_balances": [
+                {
+                    "account_id": cash_balance.account.account_id,
+                    "currency": cash_balance.currency,
+                    "amount": cash_balance.amount,
+                    "fetched_at": cash_balance.fetched_at.isoformat(),
+                }
+                for cash_balance in cash_balances
+            ],
+        })
