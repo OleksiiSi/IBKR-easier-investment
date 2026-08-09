@@ -24,6 +24,8 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 - Load `common/session-continuity.md` for session resumption guidance
 - Load `common/content-validation.md` for content validation requirements
 - Load `common/question-format-guide.md` for question formatting rules
+- Load `common/interactive-qa-mode.md` for how question files get answered (default: interactive, one at a time, via the AI assistant's structured-choice tool)
+- Load `common/adhd-formatting.md` for output formatting preferences
 - Reference these throughout the workflow execution
 
 ## MANDATORY: Extensions Loading (Context-Optimized)

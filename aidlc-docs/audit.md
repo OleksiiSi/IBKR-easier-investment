@@ -1,0 +1,145 @@
+# AI-DLC Audit Log
+
+## Initial Request
+**Timestamp**: 2026-08-09T12:04:00+02:00
+**User Input**: "Using AI-DLC, set up the workflow to develop IMT (IBKR Management Tool).
+
+This is a brownfield project. Existing planning lives at docs/roadmap.md —
+read it first. It contains a full UC-01..UC-19 gap analysis and a
+dependency-ordered B1-B7 roadmap (B1 detailed at implementation-ready
+depth, B2-B7 at roadmap depth to be detailed when their turn comes).
+
+Treat the roadmap's decisions as validated, not something to re-derive —
+confirm your understanding against it during Inception rather than
+re-asking requirements it already answers. Restructure its content into
+your standard aidlc-docs/ artifacts.
+
+Once the full roadmap (B1-B7) is captured in aidlc-docs/ and confirmed
+accurate, delete docs/roadmap.md so there's a single source of truth.
+
+Stop after Inception is complete. Do not begin Construction on B1 or any
+other unit until I explicitly review the aidlc-docs/ plan and approve."
+**AI Response**: Loaded common rules (process-overview, session-continuity, content-validation, question-format-guide, adhd-formatting), scanned extensions/ (all three — resiliency, security, property-based-testing — are opt-in only, none always-enforced), read docs/roadmap.md in full, and read current portfolio/models.py, portfolio/urls.py, portfolio/views.py to sanity-check roadmap claims against actual code before proceeding.
+**Context**: Workflow start. No existing aidlc-docs/aidlc-state.md found — new AI-DLC project setup for an existing (brownfield) codebase.
+
+---
+
+## Workspace Detection
+**Timestamp**: 2026-08-09T12:04:00+02:00
+**AI Response**: Detected brownfield project (Django app under `api/`, static UI under `ui/`, IBKR gateway vendored under `services/ibkr-gateway/`). No existing `aidlc-docs/inception/reverse-engineering/` artifacts found → Reverse Engineering will execute next. Initial spot-check already found the roadmap's B1 section is stale versus actual code (endpoint names, model location, exception-handling convention, migration state) — Reverse Engineering will do a full reconciliation, not a transcription, of docs/roadmap.md's claims.
+**Context**: Workspace Detection stage, per workspace-detection.md.
+
+---
+
+## Reverse Engineering
+**Timestamp**: 2026-08-09T12:20:00+02:00
+**AI Response**: Read all source files (settings, urls, ibkr/client.py, ibkr/models.py, ibkr/views.py, ibkr/exceptions.py, ibkr/management/commands/tickle.py, portfolio/exceptions.py, portfolio/models.py, portfolio/views.py, portfolio/urls.py, pyproject.toml, docker-compose.yml + override, nginx.conf, ui/index.html, both migrations dirs) and generated 8 artifacts under aidlc-docs/inception/reverse-engineering/ (business-overview, architecture, code-structure, api-documentation, component-inventory, technology-stack, dependencies, code-quality-assessment). Treated this as a reconciliation sweep against docs/roadmap.md's B1 claims, not a fresh discovery: found and documented several stale claims (endpoint names, IBKRAccount's actual module, model field differences, the client's exception-based error convention superseding the roadmap's stated `{status,result,error_message}` shape, and that migrations already exist). Also found and logged a pre-existing bug: `ui/index.html`'s rate-loading code checks a response shape `GET /api/ibkr/rates` no longer returns.
+**Context**: Reverse Engineering stage, per reverse-engineering.md. Awaiting user approval before proceeding to Requirements Analysis.
+
+---
+
+## Reverse Engineering - Approval
+**Timestamp**: 2026-08-09T15:13:00+02:00
+**User Input**: "approved."
+**AI Response**: Reverse Engineering gate closed. Proceeding to Requirements Analysis.
+**Context**: Reverse Engineering approved as-is, no changes requested.
+
+---
+
+## Interim Decision Requests (pre-approval discussion, 2026-08-09 13:32-15:13)
+**Timestamp**: 2026-08-09T15:13:00+02:00
+**User Input**: User requested (before RE was approved) recording an architectural decision (AD-001: service layer pattern, services.py per Django app, decouples business logic from views) and a new unit of work (B1.5: refactor portfolio/views.py logic into portfolio/services.py, sequenced before B2; B2 updated to target services.py from the start). AI initially wrote these to invented, non-standard file paths (`application-design/architectural-decisions.md`, `plans/roadmap.md`) — user rejected both writes and asked "Is /plans/roadmap.md ... the good practice according to AI DLC structure/rules?" AI acknowledged the error and identified the correct rule-defined homes: `aidlc-docs/inception/application-design/services.md` (AD-001) and `aidlc-docs/inception/application-design/unit-of-work.md` + `unit-of-work-dependency.md` (B1.5 + sequencing), both of which require Application Design (prerequisite for Units Generation) to formally execute. Agreed with user to resume proper AI-DLC sequence: Requirements Analysis (next) -> Workflow Planning (recommend EXECUTE for Application Design + Units Generation, reversing earlier lean toward skipping them, given AD-001/B1.5 now justify it) -> Application Design -> Units Generation, where AD-001 and B1.5 will be properly recorded.
+**AI Response**: Deferred writing AD-001/B1.5 content until Application Design/Units Generation are reached in sequence. Logged as a Backlog item in aidlc-state.md.
+**Context**: Correction of process-sequencing error. No new aidlc-docs content artifacts created from this discussion beyond this audit entry; state tracking updated with a Backlog section.
+
+---
+
+## Topic Classification Request (post-RE-approval)
+**Timestamp**: 2026-08-09T15:13:00+02:00
+**User Input**: "approved. Here is my summary of the next topics to discuss, evaluate and adjust on agreement. Please assign them to the process phases/steps correct according to the AI DLC rules. If they are related to the future steps but not the next one we will have after approval - just memorize it to return back to those topics on appropriate step/phase for each of those points
+1. Switch to services.py
+2. Switch from IBKR/positions/0 endpoint to just /positions - no need to work with pagination + fetching real-time data instead of cache which OLD /positons/{pageID} endpoint had
+3. Discuss why need to skip BASE currency in /portfolio/sync for CashBalance sync - we need this value too, no?
+4. code-quality-assessment - discuss adding unit-tests + linting"
+**AI Response**: Classified each topic against AI-DLC stages (see reply for full rationale): Topic 1 (services.py) -> Application Design/Units Generation, added to Backlog. Topics 2 (live /positions vs paginated /positions/0), 3 (BASE currency in cash-balance sync), and 4 (unit tests + linting as an NFR/quality-attribute gap) all land in the upcoming Requirements Analysis stage, since that is the next stage and all three are functional/non-functional requirement corrections against already-implemented (B1) behavior, not per-unit Construction-phase concerns.
+**Context**: Workflow Planning has not yet run; this classification uses process-overview.md's stage definitions and requirements-analysis.md's "Functional/Non-Functional Requirements" and "Quality Attributes" completeness-analysis categories (Step 5).
+
+---
+
+## Requirements Analysis - Questions Presented
+**Timestamp**: 2026-08-09T15:18:00+02:00
+**AI Response**: Created `aidlc-docs/inception/requirements/requirement-verification-questions.md` with 3 substantive questions (BASE currency handling in cash-balance sync; unit-test adoption scope; test/lint tooling choice) plus the 3 mandatory extension opt-in prompts (Resiliency Baseline, Security Baseline, Property-Based Testing). Topic 2 (live `/positions` vs paginated `/positions/0`) was treated as an already-made decision, not a question, and will be recorded directly in requirements.md. Roadmap-answered items and the 3 roadmap-deferred decisions (B2 target-allocation model, B3 reset scope, B7 redirect mechanism) were deliberately excluded per the user's original instruction not to re-derive validated content.
+**Context**: Requirements Analysis stage, Step 6 (Generate Clarifying Questions), per requirements-analysis.md. Awaiting user answers before Step 7 (Generate Requirements Document).
+
+---
+
+## Process Rule Addition: Interactive Q&A Mode
+**Timestamp**: 2026-08-09T15:26:00+02:00
+**User Input**: "I would like to answer here in the chat and you write down my answers" then "Please show me the question and answers one-by-one with Q&A tool" then "Could you make a new rule file in the /common folder describing this way of answering the questions as a default one instead of writing in the file manually"
+**AI Response**: Created `.aidlc-rule-details/common/interactive-qa-mode.md` establishing the default: present each question one at a time via the AI assistant's structured-choice tool (e.g. AskUserQuestion), then write the received answer into the question file's `[Answer]:` tag directly — file-based manual editing becomes the fallback only. Added this file to CLAUDE.md's mandatory common-rules load list so future sessions pick it up automatically.
+**Context**: Process-rule change (checked into `.aidlc-rule-details/common/` and referenced from `CLAUDE.md`), not project content — applies to all future question-file stages, not just this Requirements Analysis pass. Requirements Analysis Q&A now resumes using this mode.
+
+---
+
+## New Topic: Swagger UI / OpenAPI + Standardized Responses
+**Timestamp**: 2026-08-09T15:32:00+02:00
+**User Input**: "Before continuing: new topic point to discuss - intergration of automatic Swagger UI for the API to have convenient manual testing and standardized (serialized) responses as a bonus"
+**AI Response**: Split into two layers: the requirement itself (add as Question 4 to the in-progress requirements clarifying-questions file — Requirements Analysis stage, in progress) vs. the architecture/tech-stack decision of how to build it (DRF+drf-spectacular vs. lighter alternative vs. spec-only) — added to the Backlog in aidlc-state.md, targeted at Application Design alongside AD-001, since it interacts with the services.py layer decision.
+**Context**: Requirements Analysis, Step 6 (Generate Clarifying Questions) — question inserted before the extension opt-in questions. Resuming interactive Q&A next.
+
+---
+
+## Requirements Analysis - Question 1 Answered (empirically verified)
+**Timestamp**: 2026-08-09T15:39:00+02:00
+**User Input**: "Please try to run the ledger endpoint. I already login successfully to IBKR Gateway. If it have the next 3 currencies (PLN, USD and EUR), then skipping BASE is acceptable"
+**AI Response**: Ran `IBKRAPIClient().fetch_portfolio_accounts()` then `fetch_ledger(account_id)` against the live, authenticated gateway (`docker compose exec api python manage.py shell`). Result: ledger keys were exactly `["EUR", "PLN", "USD", "BASE"]`; `BASE.netliquidationvalue` (3335.32) matched the account-total-in-base-currency interpretation (account base currency is USD per `fetch_portfolio_accounts()`), not a distinct held currency. User's condition met — recorded Question 1's answer as A (keep skipping BASE) in `requirement-verification-questions.md`, with the verification evidence inline.
+**Context**: Requirements Analysis, Step 6, Question 1 of 6 answered via live empirical test rather than a priori discussion — a legitimate way to resolve a clarifying question when the codebase/environment itself can answer it. Continuing to Question 2.
+
+---
+
+## Requirements Analysis - Question 2 Answered
+**Timestamp**: 2026-08-09T15:42:00+02:00
+**User Input**: Asked via AskUserQuestion tool; first pass answered "No, keep manual/E2E verification" but user interrupted immediately with "Give me answers once again" (wanted to reconsider). Re-asked the identical question; final answer: "Yes, forward + backfill B1".
+**AI Response**: Recorded Question 2's answer as B (adopt tests going forward for every new unit; also backfill a baseline test suite for already-shipped `portfolio`/`ibkr` code before B2 starts) in `requirement-verification-questions.md`.
+**Context**: Requirements Analysis, Step 6, Question 2 of 6. Continuing to Question 3 (test framework + linting tooling), now directly relevant given B was chosen.
+
+---
+
+## Requirements Analysis - Question 3 Answered (expanded scope)
+**Timestamp**: 2026-08-09T16:03:00+02:00
+**User Input**: User expanded Question 3's scope mid-discussion: "pytest + ruff + mypy + CI for all of this?", asked clarifying questions ("What is pytest-django?", "Are push and PR different triggers or same?"), then proposed a branching/CI model: one feature branch per cluster (B1, B1.5, B2, etc.) -> PR to `dev`; a "release" PR from `dev` to `master`; no `on_push` checks on `master`; asked "Pushback?"
+**AI Response**: Explained pytest-django (fixture-based Django test integration for pytest) and push vs. pull_request triggers on request. Gave pushback on the branching proposal: (1) "no on_push on master" is only safe with branch protection disallowing direct pushes on master; (2) the same logic extends to `dev` too — recommended `pull_request`-only triggers everywhere (no `push` trigger at all) rather than a master-specific carve-out; (3) recommended keeping full checks on the `dev->master` release PR as a genuine integration gate. User confirmed the recommended design (pull_request-only + branch protection on both `dev` and `master`). Recorded the full final decision (pytest+pytest-django+ruff+mypy, GitHub Actions, pull_request-only triggers, per-cluster feature-branch model, branch protection on dev/master) into Question 3 of `requirement-verification-questions.md`.
+**Context**: Requirements Analysis, Step 6, Question 3 of 6 — grew from a tooling-only question into tooling + CI + branching-model decisions, all captured together since they're one coherent decision. Continuing to Question 4 (Swagger UI / OpenAPI).
+
+---
+
+## Requirements Analysis - Question 4 Answered
+**Timestamp**: 2026-08-09T16:06:00+02:00
+**User Input**: Answered via AskUserQuestion tool: "Yes, full adoption — DRF + drf-spectacular"
+**AI Response**: Recorded Question 4's answer as A (full DRF + drf-spectacular adoption, migrating every existing view) in `requirement-verification-questions.md`. Updated the Backlog row in `aidlc-state.md` from an open "how" decision to a confirmed decision, and flagged that it must be sequenced together with B1.5 in Units Generation (same files touched, both pre-B2 groundwork).
+**Context**: Requirements Analysis, Step 6, Question 4 of 6. Continuing to the 3 extension opt-in questions (Resiliency, Security, Property-Based Testing).
+
+---
+
+## Requirements Analysis - Extension Opt-Ins: Security and Resiliency
+**Timestamp**: 2026-08-09T16:20:00+02:00
+**User Input**: Answered Resiliency and Security opt-ins "Yes" via AskUserQuestion first pass, then asked "Explain security more" and "Could you also explain me in details about resiliency" before finalizing.
+**AI Response**: Read both full extension rule files (`security-baseline.md`, `resiliency-baseline.md`) and gave a rule-by-rule breakdown of what's genuinely applicable vs. expected-N/A for this specific app (solo-dev, single-host docker-compose, no cloud IaC, no app-level user accounts, real money via IBKR). Security: confirmed Yes (blocking) — ~1/3 of rules directly relevant (input validation, dependency scanning, safe error handling, no-secrets logging), rest expected N/A. Resiliency: user reconsidered and answered No — the extension embeds 6 more mandatory cloud/DR-oriented questions (RTO/RPO, change management, rollback, deployment style, regional topology, DR testing, incident response) and is written for multi-zone/team-operated production systems, a poor fit for this project's actual deployment shape. The 3 genuinely useful ideas found during the review (explicit timeouts/circuit-breaking on IBKR calls, a `/health` endpoint, automated Postgres backups — the last being a real, currently-unaddressed gap) were backlogged as ordinary NFR items in `aidlc-state.md` rather than forcing the formal extension through. Recorded both answers in `requirement-verification-questions.md` and updated `aidlc-state.md`'s Extension Configuration table and Backlog.
+**Context**: Requirements Analysis, Step 5.1 (Extension Opt-In Prompts) + Step 6. Continuing to the last question (Property-Based Testing opt-in).
+
+---
+
+## Requirements Analysis - Extension Opt-In: Property-Based Testing (final question)
+**Timestamp**: 2026-08-09T16:47:00+02:00
+**User Input**: Asked "Explain PBT" then "Explain to me each rule" before answering "Yes, full enforcement".
+**AI Response**: Read the full `property-based-testing.md` rules file and explained the general PBT technique (generate random inputs against a stated invariant, auto-shrink failures) plus all 10 rules individually (PBT-01 through PBT-10), each grounded in a concrete IMT example where one existed (B2 allocation invariants, DRF round-trips, SyncView idempotency, B5's retry state machine as the standout stateful-testing fit, Hypothesis as the PBT-09 framework choice). User selected full enforcement. Recorded the answer in `requirement-verification-questions.md` and updated `aidlc-state.md`'s Extension Configuration table.
+**Context**: Requirements Analysis, Step 5.1 + Step 6 — all 6 questions in `requirement-verification-questions.md` now answered (BASE currency, test adoption scope, test/lint/CI/branching tooling, Swagger/DRF adoption, Resiliency opt-out, Security opt-in, PBT opt-in full). Step 6 gate is now satisfied — proceeding to Step 7 (Generate Requirements Document).
+
+---
+
+## Requirements Analysis - Document Generated
+**Timestamp**: 2026-08-09T16:50:00+02:00
+**AI Response**: Checked all 6 answers for contradictions — none found. Generated `aidlc-docs/inception/requirements/requirements.md`: intent analysis, corrected UC-01..UC-19 status table (4 now marked Implemented for B1, not "TODO next" as the stale roadmap had it), 3 new/corrected functional requirements (FR-1 live positions endpoint, FR-2 BASE currency exclusion confirmed, FR-3 DRF/Swagger adoption), 9 non-functional requirements covering testing/linting/CI/branching/security/PBT/resiliency-backlog, extension decisions table, roadmap-validated decisions carried forward verbatim, roadmap-deferred decisions kept open, and a pointer to the AD-001/B1.5 Backlog items rather than duplicating them. Did not duplicate full B1-B7 cluster prose here — that lands in Units Generation's `unit-of-work.md` per the earlier agreed sequencing. Recommending SKIP for User Stories (backend-only Stage 1, UC descriptions already carry sufficient detail), to revisit at Stage 2.
+**Context**: Requirements Analysis, Step 7-9. Awaiting user approval before proceeding (User Stories recommendation, then Workflow Planning).
+
+---
