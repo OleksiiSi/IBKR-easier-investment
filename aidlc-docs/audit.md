@@ -143,3 +143,34 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 **Context**: Requirements Analysis, Step 7-9. Awaiting user approval before proceeding (User Stories recommendation, then Workflow Planning).
 
 ---
+
+## docs/roadmap.md Deletion Proposal - Pushback
+**Timestamp**: 2026-08-09T16:55:00+02:00
+**User Input**: "Proposal: delete @docs/roadmap.md as we transfered the information into the ai-dlc docs. Or pushback?"
+**AI Response**: Pushback — the original condition ("once the full roadmap (B1-B7) is captured in aidlc-docs/") isn't met yet. `requirements.md` only carries the UC table, requirements, and validated decisions; the detailed per-cluster scope for B2-B7 (B3 Settings model, B4 preview/price-type design, B5 Order/OrderEvent models + Celery Beat retention, B6 rebalance-delta computation, B7 redirect research) is still only in `docs/roadmap.md`, deferred to Units Generation's `unit-of-work.md` which hasn't run yet. Recommended holding the delete until Units Generation completes.
+**Context**: User accepted the pushback (did not push back further; moved on to committing progress and confirming next steps).
+
+---
+
+## Requirements Analysis - Approved, User Stories Skipped
+**Timestamp**: 2026-08-09T16:58:00+02:00
+**User Input**: Confirmed commit of all changes to date ("Okay, I commited all the changes done until now. I will continue my commits per one step of the phase"), then answered via AskUserQuestion: "Approve requirements.md, skip User Stories, go to Workflow Planning"
+**AI Response**: Marked Requirements Analysis approved and User Stories stage skipped (backend-only Stage 1, revisit at Stage 2) in `aidlc-state.md`. Proceeding to Workflow Planning.
+**Context**: Requirements Analysis stage closed. Confirmed with `git log`/`git status` that all work through commit `8b03ed1` is committed and the tree is clean before proceeding.
+
+---
+
+## Workflow Planning - Plan Generated
+**Timestamp**: 2026-08-09T17:05:00+02:00
+**AI Response**: Generated `aidlc-docs/inception/plans/execution-plan.md`: transformation scope (internal-architecture transformation + new infra, not a deployment-model change), change impact assessment, component relationships, risk assessment (Medium overall roadmap risk, Low for the immediate Inception artifacts), a validated Mermaid workflow diagram + text alternative, phase EXECUTE/SKIP decisions (Application Design and Units Generation both recommended EXECUTE, per-unit Construction stages deferred to per-unit evaluation), module update strategy (B1.5 as one coordinated unit bundling AD-001/FR-1/FR-3/NFR-1 backfill since they touch the same files, critical path B1.5->B2->B4/B6, B7 isolated/last), and success criteria including the `docs/roadmap.md` deletion condition.
+**Context**: Workflow Planning, Steps 1-8. Awaiting user approval before proceeding to Application Design.
+
+---
+
+## Workflow Planning - Approved
+**Timestamp**: 2026-08-09T17:29:00+02:00
+**User Input**: "Approve execution-plan.md, proceed to Application Design"
+**AI Response**: Marked Workflow Planning approved in `aidlc-state.md`. Proceeding to Application Design.
+**Context**: Workflow Planning stage closed. Starting Application Design (Part 1 - Planning).
+
+---

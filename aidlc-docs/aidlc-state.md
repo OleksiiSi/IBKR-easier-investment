@@ -28,7 +28,11 @@
 ### 🔵 INCEPTION PHASE
 - [x] Workspace Detection
 - [x] Reverse Engineering (approved 2026-08-09T15:13:00+02:00)
-- [x] Requirements Analysis (document generated 2026-08-09T16:50:00+02:00, awaiting approval)
+- [x] Requirements Analysis (approved 2026-08-09T16:58:00+02:00)
+- [x] User Stories (SKIPPED — user confirmed, backend-only Stage 1; revisit at Stage 2)
+- [x] Workflow Planning (approved 2026-08-09T17:29:00+02:00)
+- [ ] Application Design — EXECUTE, in progress
+- [ ] Units Generation — EXECUTE (recommended)
 - [ ] User Stories
 - [ ] Workflow Planning
 - [ ] Application Design
@@ -55,9 +59,6 @@ Topics raised during Inception that belong to a later stage than the one in prog
 
 ## Current Status
 - **Lifecycle Phase**: INCEPTION
-- **Current Stage**: Requirements Analysis complete, awaiting approval
-- **Next Stage**: User Stories (recommend SKIP, see below) -> Workflow Planning
-- **Status**: `requirements.md` generated from all 6 answered questions + roadmap reconciliation. Do not begin Construction until user explicitly approves the full aidlc-docs/ plan (per user instruction).
-
-## User Stories Stage Recommendation
-Recommend **SKIP** for now: Stage 1 (per the roadmap) is backend-only, API-only work with no frontend/UX changes; the UC-01..UC-19 descriptions in `requirements.md` already carry acceptance-criteria-level detail. Revisit at the start of Stage 2 (frontend rebuild), where user-facing workflows and personas become directly relevant.
+- **Current Stage**: Workflow Planning complete, awaiting approval
+- **Next Stage**: Application Design -> Units Generation
+- **Status**: `execution-plan.md` generated, recommending EXECUTE for both Application Design and Units Generation. `docs/roadmap.md` deletion explicitly deferred until Units Generation captures the full B2-B7 cluster detail (pushback given 2026-08-09T16:55:00+02:00, user agreed). Do not begin Construction until user explicitly approves the full aidlc-docs/ plan (per user instruction).
