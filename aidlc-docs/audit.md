@@ -208,6 +208,37 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 
 ---
 
+## Units Generation - Plan Created, Q1 Answered, Artifacts Generated
+**Timestamp**: 2026-08-09T23:50:00+02:00
+**AI Response**: Created `unit-of-work-plan.md`, evaluating all 6 mandatory categories (Story Grouping substituted with UC mapping since User Stories was skipped; Dependencies/Technical Considerations/Business Domain already resolved by prior stages; Team Alignment and Code Organization N/A). Asked Q1 (unit naming) via AskUserQuestion — answered "Keep B1.5". Generated `unit-of-work.md` (B1 complete, B1.5 implementation-ready with full Application Design scope, B2-B7 roadmap-level with full detail transcribed verbatim-in-substance from `docs/roadmap.md` — this document is now the authoritative source, superseding it), `unit-of-work-dependency.md` (Mermaid dependency graph + table, critical path B1->B1.5->B2->B4->B5->B6, B3 slotted before its consumer B4, B7 isolated/last, B6->B5 documented cross-service exception carried through from `services.md`), `unit-of-work-story-map.md` (all 19 UCs mapped to units, coverage validated, B1.5 noted as not UC-mapped since it's cross-cutting groundwork not from the original UC backlog).
+**Context**: Units Generation, Part 1 and Part 2 complete. This is the last Inception stage. The condition for `docs/roadmap.md` deletion (full B1-B7 captured in aidlc-docs/) is now met. Awaiting user approval.
+
+---
+
+## Units Generation - Approved. INCEPTION COMPLETE. docs/roadmap.md Deleted. Proceeding to Construction.
+**Timestamp**: 2026-08-09T23:47:00+02:00
+**User Input**: "Approve units generation, delete docs/roadmap.md, proceed to Construction"
+**AI Response**: Marked Units Generation approved in `aidlc-state.md` — INCEPTION phase now fully complete and approved end-to-end (Workspace Detection, Reverse Engineering, Requirements Analysis, User Stories [skipped, confirmed], Workflow Planning, Application Design, Units Generation). Deleted `docs/roadmap.md` via `git rm` (condition met: full B1-B7 roadmap detail transcribed into `unit-of-work.md`). Updated `aidlc-state.md`'s Lifecycle Phase to CONSTRUCTION and initialized the Per-Unit Loop tracker for B1.5.
+**Context**: This satisfies the user's original instruction ("Stop after Inception is complete... until I explicitly review the aidlc-docs/ plan and approve") — every Inception stage was individually reviewed and approved across this session, and this message is the explicit go-ahead to begin Construction.
+
+---
+
+## aidlc-state.md Cleanup - Duplicate Stage Checklist
+**Timestamp**: 2026-08-09T23:49:00+02:00
+**User Input**: "I think @aidlc-docs/aidlc-state.md has duplicated WOrkflow PLanning, User Stories and Application Design steps"
+**AI Response**: Confirmed — leftover unchecked placeholder lines from the original Step 4 template (workspace-detection.md) were never removed when the real, checked entries were added above them. Removed the duplicate `- [ ] User Stories` / `- [ ] Workflow Planning` / `- [ ] Application Design` / `- [ ] Units Generation` lines. Also fixed a second stale field found while reviewing: the file's header still said "Current Stage: INCEPTION - Reverse Engineering" from the very first version of this file (2026-08-09T12:04) — updated to point at the accurate, current "Current Status" section instead of duplicating a stage name that goes stale.
+**Context**: Documentation hygiene fix, no state/decision change.
+
+---
+
+## Units Generation - Approved. INCEPTION COMPLETE. docs/roadmap.md Deleted. Proceeding to Construction.
+**Timestamp**: 2026-08-09T23:47:00+02:00
+**User Input**: "Approve units generation, delete docs/roadmap.md, proceed to Construction"
+**AI Response**: Marked Units Generation approved in `aidlc-state.md` — INCEPTION phase now fully complete and approved end-to-end (Workspace Detection, Reverse Engineering, Requirements Analysis, User Stories [skipped, confirmed], Workflow Planning, Application Design, Units Generation). Deleted `docs/roadmap.md` via `git rm` (condition met: full B1-B7 roadmap detail transcribed into `unit-of-work.md`). Updated `aidlc-state.md`'s Lifecycle Phase to CONSTRUCTION and initialized the Per-Unit Loop tracker for B1.5.
+**Context**: This satisfies the user's original instruction ("Stop after Inception is complete... until I explicitly review the aidlc-docs/ plan and approve") — every Inception stage was individually reviewed and approved across this session, and this message is the explicit go-ahead to begin Construction.
+
+---
+
 ## Workflow Planning - Plan Generated
 **Timestamp**: 2026-08-09T17:05:00+02:00
 **AI Response**: Generated `aidlc-docs/inception/plans/execution-plan.md`: transformation scope (internal-architecture transformation + new infra, not a deployment-model change), change impact assessment, component relationships, risk assessment (Medium overall roadmap risk, Low for the immediate Inception artifacts), a validated Mermaid workflow diagram + text alternative, phase EXECUTE/SKIP decisions (Application Design and Units Generation both recommended EXECUTE, per-unit Construction stages deferred to per-unit evaluation), module update strategy (B1.5 as one coordinated unit bundling AD-001/FR-1/FR-3/NFR-1 backfill since they touch the same files, critical path B1.5->B2->B4/B6, B7 isolated/last), and success criteria including the `docs/roadmap.md` deletion condition.

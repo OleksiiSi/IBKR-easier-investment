@@ -4,7 +4,7 @@
 - **Project Name**: IMT (IBKR Management Tool)
 - **Project Type**: Brownfield
 - **Start Date**: 2026-08-09T12:04:00+02:00
-- **Current Stage**: INCEPTION - Reverse Engineering
+- **Current Stage**: CONSTRUCTION - Per-Unit Loop (B1.5). See "Current Status" below for full detail.
 
 ## Workspace State
 - **Existing Code**: Yes
@@ -32,11 +32,7 @@
 - [x] User Stories (SKIPPED — user confirmed, backend-only Stage 1; revisit at Stage 2)
 - [x] Workflow Planning (approved 2026-08-09T17:29:00+02:00)
 - [x] Application Design (approved 2026-08-09T23:36:00+02:00)
-- [ ] Units Generation — EXECUTE, in progress
-- [ ] User Stories
-- [ ] Workflow Planning
-- [ ] Application Design
-- [ ] Units Generation
+- [x] Units Generation (approved 2026-08-09T23:47:00+02:00) — **INCEPTION COMPLETE**
 
 ### 🟢 CONSTRUCTION PHASE
 - [ ] Per-unit stages (not started)
@@ -58,7 +54,13 @@ Topics raised during Inception that belong to a later stage than the one in prog
 | Automated Postgres backups for the `db-data` volume | NFR Requirements/Design or Infrastructure Design, not yet assigned to a specific unit | Surfaced during Resiliency extension discussion (RESILIENCY-12). **No backup mechanism exists today** for the real trading data — flagged as the most important of the 3 resiliency ideas. |
 
 ## Current Status
-- **Lifecycle Phase**: INCEPTION
-- **Current Stage**: Units Generation (starting)
-- **Next Stage**: CONSTRUCTION phase (per-unit loop), pending final user approval of the whole Inception plan
-- **Status**: Application Design approved (AD-001, full DRF/APIView adoption with ModelViewSet deferred to B5/B6, services/ package-per-app structure with no size-based exceptions, class-vs-function rule, documented-dependency-only service-to-service calls, strict serializer/service separation, new `common` app). `docs/roadmap.md` deletion still deferred until Units Generation captures the full B2-B7 cluster detail. Do not begin Construction until user explicitly approves the full aidlc-docs/ plan (per user instruction).
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Stage**: Per-Unit Loop starting for **B1.5**
+- **Status**: INCEPTION approved in full (Workspace Detection, Reverse Engineering, Requirements Analysis, User Stories [skipped], Workflow Planning, Application Design, Units Generation). `docs/roadmap.md` deleted 2026-08-09T23:47:00+02:00 (condition met, user confirmed) — `aidlc-docs/` is now the single source of truth. User explicitly approved proceeding to Construction.
+
+## Per-Unit Loop — B1.5
+- [ ] Functional Design — assessment pending
+- [ ] NFR Requirements — assessment pending
+- [ ] NFR Design — assessment pending
+- [ ] Infrastructure Design — assessment pending
+- [ ] Code Generation — ALWAYS
