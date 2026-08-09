@@ -160,6 +160,54 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 
 ---
 
+## Application Design - Plan Created, Q1 Answered, Q2 Superseded
+**Timestamp**: 2026-08-09T22:13:00+02:00
+**User Input**: Q1 answered via AskUserQuestion (shared app, renamed from example `core` to `common`). On Q2, user proposed (after consulting Claude web as an outside advisor, following this session's earlier "namespace class" pushback) three structural rules: (1) one file per service in a `services/` package per app, matching B-cluster boundaries; (2) class only if a service holds real state across calls or needs swappable implementations; (3) stateless services stay plain functions regardless of orchestration complexity. Asked for pushback specifically on file-per-service breakdown cases and stateful/stateless-class-trigger mispredictions for allocation/order-execution/rebalancing.
+**AI Response**: Verified rule 3 against B5's retry state machine specifically (initially expected it might need a class for transition-validation logic even without persisted state) — confirmed the rule holds, a transition table/match-statement is equivalent and each Celery invocation is stateless anyway (state lives in DB rows). Found the "swappable for tests" trigger in rule 2 is not actually predictive (pytest monkeypatch/mock works identically on functions and classes) and recommended dropping it, keeping only "genuine cross-call state" (concrete example: an IBKR-call circuit breaker, per the Resiliency backlog). Found one real conflict: the roadmap explicitly states B6 reuses B5's execution engine ("executes the resulting buy orders through B5's engine rather than duplicating submission/retry logic") — a named cross-service dependency that the original Q2 option A ("services never call services") would break. Flagged B3 (Settings) as possibly too trivial to need a dedicated service file at all, to reassess at B3's own turn. Recorded the consolidated conclusion (superseding the original 3-option Q2) directly into `application-design-plan.md`.
+**Context**: Application Design, Part 1 - Planning. Q1 and Q2 resolved. Continuing to Q3 (serializer/service boundary) and Q4 (sync orchestration granularity).
+
+---
+
+## Application Design - Q3 Answered (plus View/APIView/ViewSet decision)
+**Timestamp**: 2026-08-09T22:57:00+02:00
+**User Input**: Shared a Django-vs-DRF reference sheet and asked whether more DRF concepts (APIView, ViewSet, routers, auth/permission classes) should be adopted. Then asked to confirm the summary: "adding serializers + switching Views to APIViews" is the essence of the DRF adoption for this project. Answered Q3 via AskUserQuestion: "Strict separation".
+**AI Response**: Mapped each DRF concept against actual/near-future endpoints: recommended `APIView` (not `ViewSet`) for all current + B2/B3/B4 bespoke-action endpoints (none are standard collection CRUD); identified B5's `Order` (`GET /api/orders/{id}` + status timeline, per roadmap) and B6's `RebalanceRun` as the only genuine `ModelViewSet`+router candidates, deferred to those units' own turn; confirmed `authentication_classes`/`permission_classes` are N/A (no IMT-level user accounts, same reasoning as SECURITY-08's N/A). Confirmed the user's summary was accurate and itemized the concrete mechanical diff (View->APIView, JsonResponse->Response, new serializers.py per app, REST_FRAMEWORK settings, additive drf-spectacular schema/Swagger URLs, urls.py shape unchanged). Recorded Q3's answer (strict separation) plus the View/APIView/ViewSet resolution into `application-design-plan.md`.
+**Context**: Application Design, Part 1 - Planning. Q1, Q2, Q3 resolved. Continuing to Q4 (sync orchestration granularity) — the last open question.
+
+---
+
+## Application Design - Q4 Answered, Artifacts Generated
+**Timestamp**: 2026-08-09T23:10:00+02:00
+**User Input**: Q4 answered by synthesizing the Q2 conclusions directly: "each service gets its own module in services package... SyncView not having cross-functional state so Class wrapper is not needed and only core/orchestrator function + helpers are left."
+**AI Response**: Recorded Q4 (sync_portfolio() as one orchestrator function in portfolio/services/sync.py, no class, private module-level helpers). All 4 questions resolved — generated the 5 mandatory Application Design artifacts: components.md (ibkr/portfolio/common apps, service-file and view-layer design notes), component-methods.md (B1.5's concrete method signatures; corrected an inaccurate claim mid-draft that DRF migration would fix the known ui/index.html rates-shape bug — it doesn't, left uncorrected/open until Stage 2), services.md (AD-001 formalized, file structure, class-vs-function rule, service-to-service policy, entry-point reuse rationale, DRF boundary), component-dependency.md (dependency matrix + Mermaid data-flow diagram for B1.5, plus the documented B6->B5 exception), application-design.md (consolidated summary).
+**Context**: Application Design, Part 2 - Generation, complete. Awaiting user approval before proceeding to Units Generation.
+
+---
+
+## Application Design - Trivial-Service File Handling Resolved
+**Timestamp**: 2026-08-09T23:13:00+02:00
+**User Input**: Raised concern about services too trivial for their own file (e.g. B3 Settings), proposing two options: (1) accept small files, keep structure consistent; (2) a "small_services.py" catch-all for trivial services, own files for bigger ones. Leaned toward option 1, asked for pushback.
+**AI Response**: Agreed with option 1; gave pushback against option 2 specifically: "small" is a fuzzy, recurring threshold (same failure mode already rejected once for the "testability" class-trigger), it breaks the one-capability-one-file discoverability principle, and it prejudges B3 as staying trivial when its reset-endpoint scope is still an open roadmap-deferred decision. Noted a small file costs nothing (unlike an unnecessary class, which carries real overhead). Updated `services.md`'s "Service File Structure" section, replacing the earlier hedge ("reassess whether B3 needs a service file at all") with a firm resolution: every cluster gets its own file regardless of size, no catch-all module.
+**Context**: Application Design artifacts amended post-generation, pre-approval. `components.md` did not need the same fix (didn't repeat the stale hedge).
+
+---
+
+## Application Design - Stale Caveat Swept Across All Files
+**Timestamp**: 2026-08-09T23:17:00+02:00
+**User Input**: "Please edit the caveat part on all @aidlc-docs/inception/application-design files, as we already made a decision how to be with such situation"
+**AI Response**: Grepped all 5 application-design files for "trivial|reassess|B3|small_services|singleton". Found one remaining stale reference in `application-design.md`'s consolidated summary (item 3, "with a caveat that trivial clusters (e.g. B3) may not need a dedicated file at all") — updated to match the resolved decision (every cluster gets its own file, no size threshold, no catch-all module). `components.md`'s two B3 mentions were unrelated (common-app rationale, APIView list) and left unchanged; `component-methods.md`/`component-dependency.md` had no matches.
+**Context**: Application Design artifacts now internally consistent across all 5 files. Still awaiting user approval before proceeding to Units Generation.
+
+---
+
+## Application Design - Approved
+**Timestamp**: 2026-08-09T23:36:00+02:00
+**User Input**: "Approve application design, proceed to Units Generation. Commit after final changes for Application Design step, including changes updating status and audit"
+**AI Response**: Marked Application Design approved in `aidlc-state.md`. Committing all Application Design work, then starting Units Generation (Part 1 - Planning).
+**Context**: Application Design stage closed.
+
+---
+
 ## Workflow Planning - Plan Generated
 **Timestamp**: 2026-08-09T17:05:00+02:00
 **AI Response**: Generated `aidlc-docs/inception/plans/execution-plan.md`: transformation scope (internal-architecture transformation + new infra, not a deployment-model change), change impact assessment, component relationships, risk assessment (Medium overall roadmap risk, Low for the immediate Inception artifacts), a validated Mermaid workflow diagram + text alternative, phase EXECUTE/SKIP decisions (Application Design and Units Generation both recommended EXECUTE, per-unit Construction stages deferred to per-unit evaluation), module update strategy (B1.5 as one coordinated unit bundling AD-001/FR-1/FR-3/NFR-1 backfill since they touch the same files, critical path B1.5->B2->B4/B6, B7 isolated/last), and success criteria including the `docs/roadmap.md` deletion condition.

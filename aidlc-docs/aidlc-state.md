@@ -31,8 +31,8 @@
 - [x] Requirements Analysis (approved 2026-08-09T16:58:00+02:00)
 - [x] User Stories (SKIPPED — user confirmed, backend-only Stage 1; revisit at Stage 2)
 - [x] Workflow Planning (approved 2026-08-09T17:29:00+02:00)
-- [ ] Application Design — EXECUTE, in progress
-- [ ] Units Generation — EXECUTE (recommended)
+- [x] Application Design (approved 2026-08-09T23:36:00+02:00)
+- [ ] Units Generation — EXECUTE, in progress
 - [ ] User Stories
 - [ ] Workflow Planning
 - [ ] Application Design
@@ -59,6 +59,6 @@ Topics raised during Inception that belong to a later stage than the one in prog
 
 ## Current Status
 - **Lifecycle Phase**: INCEPTION
-- **Current Stage**: Workflow Planning complete, awaiting approval
-- **Next Stage**: Application Design -> Units Generation
-- **Status**: `execution-plan.md` generated, recommending EXECUTE for both Application Design and Units Generation. `docs/roadmap.md` deletion explicitly deferred until Units Generation captures the full B2-B7 cluster detail (pushback given 2026-08-09T16:55:00+02:00, user agreed). Do not begin Construction until user explicitly approves the full aidlc-docs/ plan (per user instruction).
+- **Current Stage**: Units Generation (starting)
+- **Next Stage**: CONSTRUCTION phase (per-unit loop), pending final user approval of the whole Inception plan
+- **Status**: Application Design approved (AD-001, full DRF/APIView adoption with ModelViewSet deferred to B5/B6, services/ package-per-app structure with no size-based exceptions, class-vs-function rule, documented-dependency-only service-to-service calls, strict serializer/service separation, new `common` app). `docs/roadmap.md` deletion still deferred until Units Generation captures the full B2-B7 cluster detail. Do not begin Construction until user explicitly approves the full aidlc-docs/ plan (per user instruction).
