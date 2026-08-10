@@ -26,6 +26,7 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 - Load `common/question-format-guide.md` for question formatting rules
 - Load `common/interactive-qa-mode.md` for how question files get answered (default: interactive, one at a time, via the AI assistant's structured-choice tool)
 - Load `common/unit-naming-convention.md` for how unit-of-work construction folders and git branches get named (short ID + descriptive slug)
+- Load `common/chunked-code-generation.md` for how Code Generation's Part 2 gets split into small, individually-reviewed, individually-committed chunks
 - Load `common/adhd-formatting.md` for output formatting preferences
 - Reference these throughout the workflow execution
 

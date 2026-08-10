@@ -63,4 +63,4 @@ Topics raised during Inception that belong to a later stage than the one in prog
 - [x] NFR Requirements — approved 2026-08-10T10:26:00+02:00. Vulnerability scanning: pip-audit (CI, blocking) + Dependabot. Circuit breaker deferred to B5; B1.5 keeps timeouts only.
 - [x] NFR Design — approved 2026-08-10T10:51:00+02:00. CI: 3 parallel jobs (lint-and-typecheck, test, security-scan) in ci.yml; dependabot.yml separate, weekly. Branch protection: manual, instructions in logical-components.md.
 - [x] Infrastructure Design — SKIPPED (user confirmed). No deployment-architecture/cloud-resource change.
-- [ ] Code Generation — ALWAYS, starting now on branch `cluster/b1.5-add-service-layer-and-migrate-to-drf`
+- [ ] Code Generation — Part 1 (Planning) complete, awaiting plan approval. Branch: `cluster/b1.5-add-service-layer-and-migrate-to-drf`. Plan: `aidlc-docs/construction/plans/B1.5-code-generation-plan.md`, 17 chunks per `chunked-code-generation.md` (concern-based, one commit per approved chunk).
