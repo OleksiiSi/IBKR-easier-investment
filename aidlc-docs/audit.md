@@ -160,6 +160,21 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 
 ---
 
+## Workflow Planning - Plan Generated
+**Timestamp**: 2026-08-09T17:05:00+02:00
+**AI Response**: Generated `aidlc-docs/inception/plans/execution-plan.md`: transformation scope (internal-architecture transformation + new infra, not a deployment-model change), change impact assessment, component relationships, risk assessment (Medium overall roadmap risk, Low for the immediate Inception artifacts), a validated Mermaid workflow diagram + text alternative, phase EXECUTE/SKIP decisions (Application Design and Units Generation both recommended EXECUTE, per-unit Construction stages deferred to per-unit evaluation), module update strategy (B1.5 as one coordinated unit bundling AD-001/FR-1/FR-3/NFR-1 backfill since they touch the same files, critical path B1.5->B2->B4/B6, B7 isolated/last), and success criteria including the `docs/roadmap.md` deletion condition.
+**Context**: Workflow Planning, Steps 1-8. Awaiting user approval before proceeding to Application Design.
+
+---
+
+## Workflow Planning - Approved
+**Timestamp**: 2026-08-09T17:29:00+02:00
+**User Input**: "Approve execution-plan.md, proceed to Application Design"
+**AI Response**: Marked Workflow Planning approved in `aidlc-state.md`. Proceeding to Application Design.
+**Context**: Workflow Planning stage closed. Starting Application Design (Part 1 - Planning).
+
+---
+
 ## Application Design - Plan Created, Q1 Answered, Q2 Superseded
 **Timestamp**: 2026-08-09T22:13:00+02:00
 **User Input**: Q1 answered via AskUserQuestion (shared app, renamed from example `core` to `common`). On Q2, user proposed (after consulting Claude web as an outside advisor, following this session's earlier "namespace class" pushback) three structural rules: (1) one file per service in a `services/` package per app, matching B-cluster boundaries; (2) class only if a service holds real state across calls or needs swappable implementations; (3) stateless services stay plain functions regardless of orchestration complexity. Asked for pushback specifically on file-per-service breakdown cases and stateful/stateless-class-trigger mispredictions for allocation/order-execution/rebalancing.
@@ -209,7 +224,7 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 ---
 
 ## Units Generation - Plan Created, Q1 Answered, Artifacts Generated
-**Timestamp**: 2026-08-09T23:50:00+02:00
+**Timestamp**: 2026-08-09T23:45:00+02:00 *(corrected from an originally-logged 23:50 — impossible to postdate its own approval at 23:47; 23:45 is consistent with the actual message sequence, see the 2026-08-10 audit-reordering entry below)*
 **AI Response**: Created `unit-of-work-plan.md`, evaluating all 6 mandatory categories (Story Grouping substituted with UC mapping since User Stories was skipped; Dependencies/Technical Considerations/Business Domain already resolved by prior stages; Team Alignment and Code Organization N/A). Asked Q1 (unit naming) via AskUserQuestion — answered "Keep B1.5". Generated `unit-of-work.md` (B1 complete, B1.5 implementation-ready with full Application Design scope, B2-B7 roadmap-level with full detail transcribed verbatim-in-substance from `docs/roadmap.md` — this document is now the authoritative source, superseding it), `unit-of-work-dependency.md` (Mermaid dependency graph + table, critical path B1->B1.5->B2->B4->B5->B6, B3 slotted before its consumer B4, B7 isolated/last, B6->B5 documented cross-service exception carried through from `services.md`), `unit-of-work-story-map.md` (all 19 UCs mapped to units, coverage validated, B1.5 noted as not UC-mapped since it's cross-cutting groundwork not from the original UC backlog).
 **Context**: Units Generation, Part 1 and Part 2 complete. This is the last Inception stage. The condition for `docs/roadmap.md` deletion (full B1-B7 captured in aidlc-docs/) is now met. Awaiting user approval.
 
@@ -231,25 +246,66 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 
 ---
 
-## Units Generation - Approved. INCEPTION COMPLETE. docs/roadmap.md Deleted. Proceeding to Construction.
-**Timestamp**: 2026-08-09T23:47:00+02:00
-**User Input**: "Approve units generation, delete docs/roadmap.md, proceed to Construction"
-**AI Response**: Marked Units Generation approved in `aidlc-state.md` — INCEPTION phase now fully complete and approved end-to-end (Workspace Detection, Reverse Engineering, Requirements Analysis, User Stories [skipped, confirmed], Workflow Planning, Application Design, Units Generation). Deleted `docs/roadmap.md` via `git rm` (condition met: full B1-B7 roadmap detail transcribed into `unit-of-work.md`). Updated `aidlc-state.md`'s Lifecycle Phase to CONSTRUCTION and initialized the Per-Unit Loop tracker for B1.5.
-**Context**: This satisfies the user's original instruction ("Stop after Inception is complete... until I explicitly review the aidlc-docs/ plan and approve") — every Inception stage was individually reviewed and approved across this session, and this message is the explicit go-ahead to begin Construction.
+## Construction Started - B1.5 Per-Unit Stage Plan
+**Timestamp**: 2026-08-10T00:00:00+02:00
+**AI Response**: Presented per-unit stage recommendation for B1.5: skip Functional Design (no new models/logic, Application Design already fully specified it) and Infrastructure Design (no deployment/cloud change); execute NFR Requirements (formalize already-decided tech stack + apply Security Baseline's relevant rules) and NFR Design (resolve the 2 Resiliency-backlog items flagged for B1.5 — timeouts/circuit-breaking, /health endpoint — into concrete patterns); Code Generation always.
+**User Input**: Confirmed via AskUserQuestion: "Yes, proceed as recommended"
+**Context**: `aidlc-state.md`'s Per-Unit Loop tracker updated. Starting NFR Requirements for B1.5.
 
 ---
 
-## Workflow Planning - Plan Generated
-**Timestamp**: 2026-08-09T17:05:00+02:00
-**AI Response**: Generated `aidlc-docs/inception/plans/execution-plan.md`: transformation scope (internal-architecture transformation + new infra, not a deployment-model change), change impact assessment, component relationships, risk assessment (Medium overall roadmap risk, Low for the immediate Inception artifacts), a validated Mermaid workflow diagram + text alternative, phase EXECUTE/SKIP decisions (Application Design and Units Generation both recommended EXECUTE, per-unit Construction stages deferred to per-unit evaluation), module update strategy (B1.5 as one coordinated unit bundling AD-001/FR-1/FR-3/NFR-1 backfill since they touch the same files, critical path B1.5->B2->B4/B6, B7 isolated/last), and success criteria including the `docs/roadmap.md` deletion condition.
-**Context**: Workflow Planning, Steps 1-8. Awaiting user approval before proceeding to Application Design.
+## Audit Log Reordering Fix
+**Timestamp**: 2026-08-10T09:45:00+02:00
+**User Input**: "Firstly, could you make audit ordered by datetime? I noticed that it is out of order right now. Could you investigate this and, if I'm wrong, return back with a pushback?"
+**AI Response**: Investigated via `grep -n Timestamp` across the whole file, then a full read. Confirmed three problems: (1) "Workflow Planning - Plan Generated" (17:05) and "Workflow Planning - Approved" (17:29) were misplaced at the very end of the file, after all Application Design/Units Generation entries (22:13-00:00), instead of their correct chronological slot right after "Requirements Analysis - Approved" (16:58); (2) the "Units Generation - Approved..." entry (23:47) was duplicated verbatim, appearing twice; (3) "Units Generation - Plan Created...Artifacts Generated" was mistimestamped 23:50 — impossible, since its own approval entry is stamped 23:47 (generation must precede approval) — cross-checked against the actual message-hook timestamps (Application Design approved at 23:36, Units Generation approved at 23:47) and corrected to 23:45. Rewrote the entire file in true chronological order via Write (not incremental Edit), preserving every entry's original content verbatim except for the one corrected timestamp (flagged inline) and the removed duplicate. No content was dropped.
+**Context**: Root cause likely repeated Edit calls anchoring on a non-unique `old_string` (a generic closing "---" pattern) that matched an earlier occurrence instead of true end-of-file on at least one occasion. Going forward, appends should anchor on the immediately-preceding entry's distinctive final line, not a bare "---", to avoid recurrence.
 
 ---
 
-## Workflow Planning - Approved
-**Timestamp**: 2026-08-09T17:29:00+02:00
-**User Input**: "Approve execution-plan.md, proceed to Application Design"
-**AI Response**: Marked Workflow Planning approved in `aidlc-state.md`. Proceeding to Application Design.
-**Context**: Workflow Planning stage closed. Starting Application Design (Part 1 - Planning).
+## NFR Requirements (B1.5) - Q1/Q2 Answered, Artifacts Generated
+**Timestamp**: 2026-08-10T10:05:00+02:00
+**User Input**: Q1 (vuln scanning): first answered "Both" via AskUserQuestion, then asked "why do I need Dependabot if I'm solo dev?" before confirming. Q2 (resilience scope): asked "Tell me more about circuit breaker" before confirming "Timeouts only, defer breaker to B5".
+**AI Response**: Created `B1.5-nfr-requirements-plan.md` evaluating all 8 NFR categories (Scalability/Performance/Availability/Usability N/A — single-host, no unit-level targets, backend-only; Maintainability already covered; Security and Reliability genuinely open). On Q1, explained the gap pip-audit alone leaves (only checks at CI-trigger time, misses CVEs disclosed during inactive periods) vs. Dependabot's activity-independent monitoring — argued "solo dev" reduces process overhead, not underlying risk, given real brokerage credentials/money. User kept both. On Q2, explained the circuit-breaker pattern (closed/open/half-open states, why B1.5's single user-triggered sync doesn't have the compounding-retry-budget risk that makes it worth the complexity for B5). User deferred the breaker to B5, kept timeouts-only for B1.5. Generated `nfr-requirements.md` and `tech-stack-decisions.md` under `aidlc-docs/construction/B1.5/nfr-requirements/`.
+**Context**: NFR Requirements stage for B1.5, Part 1 (Planning) + generation complete. Awaiting user approval before proceeding to NFR Design.
+
+---
+
+## NFR Requirements (B1.5) - Approved
+**Timestamp**: 2026-08-10T10:26:00+02:00
+**User Input**: "Approve NFR requirements, proceed to NFR Design"
+**AI Response**: Marked NFR Requirements approved in `aidlc-state.md`. Starting NFR Design for B1.5.
+**Context**: NFR Requirements stage for B1.5 closed.
+
+---
+
+## NFR Design (B1.5) - Q1 Answered (refined by user), Artifacts Generated
+**Timestamp**: 2026-08-10T10:35:00+02:00
+**User Input**: Proposed a 4-group CI structure ("1. Linting + Type Checking, 2. Unit Tests + PBT, 3. Vulnerability Scan, 4. Dependabot") in response to Q1's original 2-option (parallel-4-jobs vs. sequential-1-job) framing.
+**AI Response**: Adopted the user's grouping as better than the original proposal (combining lint+typecheck and test+PBT avoids paying GitHub Actions' per-job environment setup cost twice for tools not needing isolation). Corrected one factual point: Dependabot isn't a 4th CI job — it doesn't trigger on `pull_request`, it's a separate GitHub-native mechanism on its own schedule, configured in a sibling `dependabot.yml`, not a job in `ci.yml`. Final structure: 3 parallel jobs (`lint-and-typecheck`, `test`, `security-scan`) plus a separate weekly `dependabot.yml`. Generated `nfr-design-patterns.md` and `logical-components.md` under `aidlc-docs/construction/B1.5/nfr-design/`.
+**Context**: NFR Design stage for B1.5 complete — this was the last per-unit design stage for B1.5 (Functional Design and Infrastructure Design were both skipped). Awaiting approval before proceeding to Code Generation.
+
+---
+
+## Branch Protection Scoping and Manual Instructions
+**Timestamp**: 2026-08-10T10:40:00+02:00
+**User Input**: "Will we protect dev and master braches as a part of B1.5?" — confirmed it's in scope per `unit-of-work.md`. On how to apply it, chose: "You tell me the instuctions in the chat for the manual steps and document them in the ai-dlc according to rules"
+**AI Response**: Explained the two-step sequencing constraint (required-status-checks can't be selected until GitHub has seen the check names run at least once; check names are repo-level so one run unlocks both `dev` and `master`). Added a "GitHub Branch Protection (manual setup, not a generated file)" section to `logical-components.md` (same file already documenting `ci.yml`/`dependabot.yml` as logical components) with the exact step-by-step instructions, and gave the same instructions in chat.
+**Context**: NFR Design artifacts amended post-generation, pre-approval. No file gets generated for branch protection itself — it's a GitHub repository setting, applied manually per the documented steps.
+
+---
+
+## New Common Rule: Unit Naming Convention
+**Timestamp**: 2026-08-10T10:50:00+02:00
+**User Input**: Proposed adding a descriptive slug to construction-folder names alongside the cluster ID (e.g. `B1.5_service_layer_and_drf`), for discussion only. AI recommended keeping the slug folder-only with short ID canonical elsewhere; user disagreed — wanted it applied to branches too, and `cluster/` instead of `feature/` as the branch prefix (a unit bundles multiple changes, not one feature). AI agreed with both refinements. On the slug itself, user pushed back on the proposed `service-layer-drf` as ambiguous ("Is DRF on a service layer? Why?"), explicitly preferring longer (6-7 word) slugs if it removes ambiguity. AI proposed 3 longer alternatives; user chose `add-service-layer-and-migrate-to-drf`.
+**AI Response**: Created `.aidlc-rule-details/common/unit-naming-convention.md`: short ID (`B1.5`) stays canonical everywhere except two places — construction folder (`aidlc-docs/construction/{ID}_{slug}/`) and git branch (`cluster/{id-lowercase}-{slug}`) — both get the descriptive slug. Slug format: kebab-case, clarity over brevity, connector words to avoid ambiguous noun adjacency. Added to `CLAUDE.md`'s mandatory common-rules load list. Renamed `aidlc-docs/construction/B1.5/` to `aidlc-docs/construction/B1.5_add-service-layer-and-migrate-to-drf/` (all 4 existing NFR Requirements/Design files moved, none lost). Updated `feature/b1.5` → `cluster/b1.5-add-service-layer-and-migrate-to-drf` in the 3 live/current-source-of-truth documents that referenced it (`requirements.md` NFR-5, `unit-of-work.md`, this unit's `logical-components.md`). Deliberately left `unit-of-work-plan.md` and `requirement-verification-questions.md` untouched — both are closed, point-in-time planning/Q&A records from already-approved stages, not living documents, consistent with how audit.md's own history isn't rewritten.
+**Context**: Process-rule addition (checked into `.aidlc-rule-details/common/`), applied retroactively to B1.5 only (per the rule's own stated scope — not applied to already-completed B1). Still awaiting approval on NFR Design before proceeding to Code Generation.
+
+---
+
+## NFR Design (B1.5) - Approved. Cluster Branch Created. Proceeding to Code Generation.
+**Timestamp**: 2026-08-10T10:51:00+02:00
+**User Input**: "Approve NFR Design, proceed to Code Generation. Please assure that the correct branch is used"
+**AI Response**: Marked NFR Design approved in `aidlc-state.md`. Created and checked out `cluster/b1.5-add-service-layer-and-migrate-to-drf` from `dev` (was at commit `96b9205`) before committing any pending B1.5 Construction-phase work — NFR Requirements/Design artifacts, the naming-convention rule, and the folder rename all belong on B1.5's own cluster branch per NFR-5, not directly on `dev`. Starting Code Generation (Part 1 - Planning) on this branch.
+**Context**: This is the first unit to go through the new branching model (NFR-5) — confirms the model works as designed. All per-unit Construction stages for B1.5 are now complete (Functional Design skipped, NFR Requirements approved, NFR Design approved, Infrastructure Design skipped).
 
 ---

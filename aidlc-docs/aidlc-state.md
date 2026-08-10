@@ -59,8 +59,8 @@ Topics raised during Inception that belong to a later stage than the one in prog
 - **Status**: INCEPTION approved in full (Workspace Detection, Reverse Engineering, Requirements Analysis, User Stories [skipped], Workflow Planning, Application Design, Units Generation). `docs/roadmap.md` deleted 2026-08-09T23:47:00+02:00 (condition met, user confirmed) — `aidlc-docs/` is now the single source of truth. User explicitly approved proceeding to Construction.
 
 ## Per-Unit Loop — B1.5
-- [ ] Functional Design — assessment pending
-- [ ] NFR Requirements — assessment pending
-- [ ] NFR Design — assessment pending
-- [ ] Infrastructure Design — assessment pending
-- [ ] Code Generation — ALWAYS
+- [x] Functional Design — SKIPPED (user confirmed 2026-08-10T00:00:00+02:00). No new data models/business logic; Application Design's component-methods.md already fully specifies signatures/orchestration/file layout.
+- [x] NFR Requirements — approved 2026-08-10T10:26:00+02:00. Vulnerability scanning: pip-audit (CI, blocking) + Dependabot. Circuit breaker deferred to B5; B1.5 keeps timeouts only.
+- [x] NFR Design — approved 2026-08-10T10:51:00+02:00. CI: 3 parallel jobs (lint-and-typecheck, test, security-scan) in ci.yml; dependabot.yml separate, weekly. Branch protection: manual, instructions in logical-components.md.
+- [x] Infrastructure Design — SKIPPED (user confirmed). No deployment-architecture/cloud-resource change.
+- [ ] Code Generation — ALWAYS, starting now on branch `cluster/b1.5-add-service-layer-and-migrate-to-drf`

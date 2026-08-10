@@ -27,7 +27,7 @@ Backend units (Stage 1), dependency-ordered. B1 is complete; B1.5 is implementat
 - FR-1: `IBKRAPIClient.fetch_positions()` switches from `/v1/api/portfolio/{accountId}/positions/0` (paginated/cached) to `/v1/api/portfolio/{accountId}/positions` (live).
 - NFR-1 backfill: baseline `pytest`/`pytest-django`/Hypothesis test suite for the `portfolio`/`ibkr` code being touched.
 - NFR-2/3: `ruff` + `mypy` adopted repo-wide as part of this unit (first unit to run under the new tooling).
-- NFR-4/5: GitHub Actions CI + branch protection set up as part of this unit (first unit to go through the new branching model, `feature/b1.5` → PR → `dev`).
+- NFR-4/5: GitHub Actions CI + branch protection set up as part of this unit (first unit to go through the new branching model, `cluster/b1.5-add-service-layer-and-migrate-to-drf` → PR → `dev`).
 
 **Why bundled into one unit**: AD-001, FR-1, FR-3 (DRF), and NFR-1's backfill all touch the same files (`portfolio/views.py`, `ibkr/client.py`) — see `execution-plan.md`'s Module Update Strategy.
 
