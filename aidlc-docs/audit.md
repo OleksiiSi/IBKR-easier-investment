@@ -317,3 +317,19 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 **Context**: Process-rule addition, applies to all future units' Code Generation, not just B1.5. Code Generation Part 1 (planning) for B1.5 is now complete under the new structure — presenting the plan for approval next, then executing chunk-by-chunk per the new rule.
 
 ---
+
+## Code Generation Part 1 - Approved
+**Timestamp**: 2026-08-10T11:02:00+02:00
+**User Input**: Confirmed via AskUserQuestion: "Yes, approve and start Chunk 1"
+**AI Response**: Marked Code Generation Part 1 approved. Starting Part 2, Chunk 1 (Foundation).
+**Context**: First chunk-by-chunk Code Generation execution under the new `chunked-code-generation.md` rule.
+
+---
+
+## Chunk 1 (Foundation) - Generated
+**Timestamp**: 2026-08-10T11:10:00+02:00
+**User Input**: "If any manual steps are needed from me (like poetry add ...). Agreed?" — confirmed AI should flag genuinely manual steps explicitly.
+**AI Response**: Checked Poetry availability first (`2.3.4`, present) — ran `poetry add --lock` myself rather than asking the user to, since no manual step was actually needed here. Added `djangorestframework`, `drf-spectacular`, `hypothesis` (runtime) and `pytest`, `pytest-django`, `ruff`, `mypy` (dev group) via `poetry add --lock` (no local venv install, matching the Docker-based runtime). Added `[tool.pytest.ini_options]`/`[tool.ruff]`/`[tool.mypy]` config. Caught and corrected a self-introduced mistake: referenced `mypy_django_plugin` in the mypy config without having added `django-stubs` (the package providing it) — added it as a dev dependency, flagged as a necessary-but-previously-unlisted addition rather than silently included. Created `api/common/__init__.py` only — corrected the plan itself, since neither existing app (`ibkr`, `portfolio`) has an `apps.py` (Django doesn't require one; omitting it is the established minimal-footprint convention here), so the original plan's `apps.py` scaffold step was dropped to match. Verified via `poetry check` (passes).
+**Context**: Code Generation Part 2, Chunk 1/17. Presenting for review before Chunk 2 (DRF/settings wiring).
+
+---
