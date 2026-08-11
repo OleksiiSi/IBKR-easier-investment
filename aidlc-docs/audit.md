@@ -333,3 +333,26 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 **Context**: Code Generation Part 2, Chunk 1/17. Presenting for review before Chunk 2 (DRF/settings wiring).
 
 ---
+
+## Chunk 1 - Approved and Committed
+**Timestamp**: 2026-08-11T10:00:00+02:00
+**User Input**: "Let's go!"
+**AI Response**: Committed Chunk 1 (`3039ef6`). Started Chunk 2 (DRF/settings wiring).
+**Context**: First commit under the chunked-code-generation rule.
+
+---
+
+## Chunk 2 (DRF/settings wiring) - Generated, Two Real Bugs Found and Fixed via Live Verification
+**Timestamp**: 2026-08-11T10:20:00+02:00
+**AI Response**: Modified `api/config/settings.py` (`INSTALLED_APPS` += `rest_framework`, `drf_spectacular`, `common`; `REST_FRAMEWORK`, `SPECTACULAR_SETTINGS`) and `api/config/urls.py` (additive `/api/schema/`, `/api/docs/` routes). Rebuilt the `api` Docker image and verified live rather than just writing files: `docker compose exec api python manage.py check` initially clean, but `curl /api/schema/` returned 500. Root cause: DRF's default auth chain falls back to `django.contrib.auth`'s `AnonymousUser` when `request.user` is accessed, which needs `django.contrib.contenttypes` in `INSTALLED_APPS` — neither exists in this project by design (no app-level user accounts, auth delegated to the IBKR gateway). Fixed by explicitly setting `DEFAULT_AUTHENTICATION_CLASSES: []`, `DEFAULT_PERMISSION_CLASSES: ["AllowAny"]`, `UNAUTHENTICATED_USER: None` in `REST_FRAMEWORK`, avoiding the import chain entirely. Second bug found the same way: `/api/docs/` (Swagger UI) returned 500 with `TemplateDoesNotExist: drf_spectacular/swagger_ui.html` — this project never had a `TEMPLATES` setting at all (every view returns JSON directly, nothing ever rendered HTML). Added a minimal `TEMPLATES` config with `APP_DIRS: True` so Django's loader can find drf-spectacular's bundled template. Re-verified after each fix: schema (200), Swagger UI (200), both pre-existing endpoints as a regression check (`/api/ibkr/auth/status`, `/api/portfolio/` — both 200, unaffected), `manage.py check` (clean).
+**Context**: Code Generation Part 2, Chunk 2/17. Both bugs were genuine gaps in the original plan — neither AD-001 nor the DRF adoption decision anticipated that this project's total absence of `django.contrib.auth`/`TEMPLATES` (both deliberately never needed until now) would surface as DRF/drf-spectacular compatibility issues. Caught only because of live container verification, not from writing/reading the code alone. Presenting for review before Chunk 3.
+
+---
+
+## Chunk 2 - Two Follow-Up Refinements During Review
+**Timestamp**: 2026-08-11T10:30:00+02:00
+**User Input**: "1. Could we make SpectacularAPIViews shown as json instead of yaml? 2. We would need to wire IBKR login to Login button on Swagger UI. Should be easy, right?"
+**AI Response**: Checked the installed drf-spectacular version directly (`manage.py shell`) rather than assuming — confirmed `SpectacularAPIView.renderer_classes` puts `OpenApiYamlRenderer` first, so YAML wins content negotiation by default. Fixed via `.as_view(renderer_classes=[OpenApiJsonRenderer])` in `urls.py`. On the login button: pushed back — Swagger UI's Authorize button is schema-driven (a credential-entry modal tied to an OpenAPI `securitySchemes` type), not a generic link, and IBKR's gateway-session auth doesn't fit any of those types (no per-request token the browser could attach). User asked why it couldn't "just point to localhost:5000" — clarified that's achievable, just not via the Authorize button: a Markdown link in `SPECTACULAR_SETTINGS["DESCRIPTION"]` renders at the top of the Swagger UI page and achieves the same practical outcome without fighting the schema-driven mechanism. User agreed. Added the description link and verified: schema now returns `Content-Type: application/vnd.oai.openapi+json` (confirmed via curl), Swagger UI still 200, login link present in the rendered description, `manage.py check` clean.
+**Context**: Code Generation Part 2, Chunk 2/17, refined post-generation, pre-approval. Both refinements avoided overlapping with B7's actual login-flow-rework scope — this is an informational link, not a functional auth integration.
+
+---
