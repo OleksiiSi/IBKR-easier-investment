@@ -356,3 +356,11 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 **Context**: Code Generation Part 2, Chunk 2/17, refined post-generation, pre-approval. Both refinements avoided overlapping with B7's actual login-flow-rework scope — this is an informational link, not a functional auth integration.
 
 ---
+
+## Chunk 2 - Approved and Committed. Chunk 3 - Generated with Two Design Corrections
+**Timestamp**: 2026-08-11T10:45:00+02:00
+**User Input**: "Let's go further"
+**AI Response**: Committed Chunk 2 (`1fc1d28`). Chunk 3 (`sync_portfolio()` extraction): found and fixed two real discrepancies before writing code. (1) `component-methods.md` documented `sync_portfolio(account_id: str)`, but actual `SyncView` behavior syncs every account the gateway session sees, not one — implementing the documented signature literally would have silently changed behavior; kept actual behavior (`sync_portfolio()`, no parameter) and corrected the design doc instead. (2) `SyncError` carried a pre-built `JsonResponse` — itself a layering violation of AD-001 (a service meant to be callable from a future Celery task shouldn't construct HTTP response objects); redesigned to carry `(message, status)`. Since the still-in-use `SyncView` also raises/catches `SyncError`, made the minimal compatible update to its exception handling too (not a full migration — that's Chunk 11) so the existing endpoint keeps working against the new shape. Created `portfolio/services/sync.py`. Verified: `manage.py check` clean, `POST /api/portfolio/sync` regression-checked (401 with correct message, not a 500 crash), and the new service module itself tested directly via shell against the real (currently unauthenticated) gateway — raised `SyncError` correctly. Full authenticated live-data verification deferred to Chunk 11, once the service is actually wired to an endpoint — will ask user to log in then, same as B1's original verification approach.
+**Context**: Code Generation Part 2, Chunk 3/17. Presenting for review before Chunk 4 (sync tests).
+
+---

@@ -73,14 +73,14 @@ class SyncView(View):
                 self._sync_cash_balances(client, ibkr_account)
 
         except SyncError as failure:
-            return failure.response
+            return JsonResponse({"error": failure.message}, status=failure.status)
 
         return JsonResponse({"status": "ok"})
 
     @staticmethod
     def _ensure_authenticated(client: IBKRAPIClient) -> None:
         if not client.auth_status().get("authenticated"):
-            raise SyncError(JsonResponse({"error": "Not authenticated with IBKR gateway"}, status=401))
+            raise SyncError("Not authenticated with IBKR gateway", status=401)
 
     @staticmethod
     def _fetch_accounts(client: IBKRAPIClient) -> list[dict[str, Any]]:
@@ -88,7 +88,7 @@ class SyncView(View):
             return client.fetch_portfolio_accounts()
         except IBKRGatewayError as exception:
             logger.error("Portfolio sync failed while fetching accounts: %s", exception)
-            raise SyncError(JsonResponse({"error": "Could not sync with IBKR gateway"}, status=502)) from exception
+            raise SyncError("Could not sync with IBKR gateway", status=502) from exception
 
     @staticmethod
     def _upsert_account(account_id: str) -> IBKRAccount:
@@ -101,7 +101,7 @@ class SyncView(View):
             positions = client.fetch_positions(ibkr_account.account_id)
         except IBKRGatewayError as exception:
             logger.error("Portfolio sync failed while fetching positions: %s", exception)
-            raise SyncError(JsonResponse({"error": "Could not sync with IBKR gateway"}, status=502)) from exception
+            raise SyncError("Could not sync with IBKR gateway", status=502) from exception
 
         for position_data in positions:
             instrument, _ = Instrument.objects.update_or_create(
@@ -130,7 +130,7 @@ class SyncView(View):
             ledger = client.fetch_ledger(ibkr_account.account_id)
         except IBKRGatewayError as exception:
             logger.error("Portfolio sync failed while fetching ledger: %s", exception)
-            raise SyncError(JsonResponse({"error": "Could not sync with IBKR gateway"}, status=502)) from exception
+            raise SyncError("Could not sync with IBKR gateway", status=502) from exception
 
         for currency_code, ledger_data in ledger.items():
             if currency_code == "BASE":

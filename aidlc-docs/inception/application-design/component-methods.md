@@ -4,7 +4,7 @@ High-level method signatures only — detailed business rules are defined later,
 
 ## `portfolio/services/sync.py` (new — B1.5)
 
-- `sync_portfolio(account_id: str) -> None` — public orchestrator. Performs the full sync: auth check, fetch accounts/positions/ledger via `IBKRAPIClient`, upsert `Instrument`/`Position`/`CashBalance`. Raises `SyncError` on failure (existing exception, relocated from `portfolio/views.py`).
+- `sync_portfolio() -> None` — public orchestrator, **no `account_id` parameter** (corrected during Code Generation — the original design doc's signature didn't match actual `SyncView` behavior, which syncs every account the gateway session can see, not one specified account; changing to a single-account signature would have been an unrequested behavior change). Performs the full sync: auth check, fetch accounts, then per account fetch positions/ledger via `IBKRAPIClient`, upsert `Instrument`/`Position`/`CashBalance`. Raises `SyncError` on failure — redesigned to carry `(message, status)` instead of a pre-built `JsonResponse` (the original shape was itself a layering violation of AD-001, embedding an HTTP response type in what must be a non-HTTP-callable service).
 - `_ensure_authenticated(client: IBKRAPIClient) -> None` — private helper (module-level, not a class method — no cross-call state).
 - `_fetch_accounts(client: IBKRAPIClient) -> list[dict[str, Any]]` — private helper.
 - `_upsert_account(account_id: str) -> IBKRAccount` — private helper.
@@ -16,7 +16,7 @@ Same names and granularity as today's `SyncView` staticmethods — only the orch
 ## `portfolio/views.py` (migrated to `APIView`)
 
 - `CalculateView.post(request) -> Response` — parses/validates via a serializer, still reads from the legacy `PORTFOLIO` stub (unchanged until B2).
-- `SyncView.post(request) -> Response` — calls `sync_portfolio(account_id)`, returns `{"status": "ok"}` via a serializer or a plain `Response` (no meaningful body to serialize beyond status).
+- `SyncView.post(request) -> Response` — calls `sync_portfolio()`, returns `{"status": "ok"}` via a serializer or a plain `Response` (no meaningful body to serialize beyond status).
 - `PortfolioView.get(request) -> Response` — calls `Position.objects.select_related(...)`, serializes via `PositionSerializer(many=True)`.
 - `CashBalancesView.get(request) -> Response` — same pattern, `CashBalanceSerializer(many=True)`.
 
