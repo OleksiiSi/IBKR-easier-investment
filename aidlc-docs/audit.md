@@ -364,3 +364,19 @@ other unit until I explicitly review the aidlc-docs/ plan and approve."
 **Context**: Code Generation Part 2, Chunk 3/17. Presenting for review before Chunk 4 (sync tests).
 
 ---
+
+## Chunk 3 - Approved and Committed. Chunk 4 - Generated, Verified, Fixed 3 Config Bugs Along the Way
+**Timestamp**: 2026-08-11T10:55:00+02:00
+**User Input**: "Approve" (Chunk 3), then "Please continue" after a tool interruption.
+**AI Response**: Committed Chunk 3 (`abb1e67`). Chunk 4: wrote `portfolio/tests/test_services_sync.py` — 4 example-based tests (auth failure, successful account/instrument/position creation, BASE-exclusion example, parametrized gateway-failure-per-step) + 3 Hypothesis property tests (PBT-03 BASE-never-persisted invariant, PBT-04 cash-balance sync-twice idempotency, PBT-03 position-count-matches-input invariant), using domain-appropriate generators (PBT-07: realistic currency codes, bounded cash amounts, ticker-shaped strings) with per-example DB cleanup (required for correct Hypothesis+pytest-django interaction, since fixtures resolve once per test call but Hypothesis re-runs the function body many times within it). Ran the full verification suite rather than just writing files: `pytest` (9/9 passed, ~300 total Hypothesis examples across the 3 property tests), `ruff check` (found and fixed 3 real pyproject.toml config bugs discovered only by actually running the tools — EXE002 firing on every .py file due to a Windows-host-to-Linux-container Docker COPY artifact, `django_settings_module` misplaced under `[tool.mypy]` instead of its own `[tool.django-stubs]` section causing mypy to hard-fail, and Django's auto-generated migration files failing RUF012 since they're boilerplate not meant to follow general style rules), `mypy` (27 source files, clean).
+**Context**: Code Generation Part 2, Chunk 4/17. The 3 config fixes retroactively correct Chunk 1's (already-committed) pyproject.toml — flagged explicitly rather than silently folded in, since they weren't part of Chunk 4's own stated scope but were necessary for Chunk 4's own verification to succeed and would have broken the eventual CI job (Chunk 15) identically. Presenting for review before Chunk 5 (allocation service extraction).
+
+---
+
+## Chunk 4 - Split into Example-Based and Property-Based Test Files
+**Timestamp**: 2026-08-11T11:38:00+02:00
+**User Input**: "Could we separate PBT in another file? Or pushback?"
+**AI Response**: No pushback — PBT-10 explicitly allows "separate test files" as one of three valid ways to distinguish example-based from property-based tests, and only the weaker "clearly named functions" option had been used. Split into `test_services_sync.py` (4 example-based tests) and `test_services_sync_properties.py` (3 Hypothesis property tests + generators). Also fixed a related smell while splitting: converted the shared `_mock_client` helper into a pytest fixture (`mock_client_factory`) first, then **discovered via actually running the tests** that this broke Hypothesis's own health checks — `FailedHealthCheck: uses a function-scoped fixture`, since fixtures resolve once per test call but Hypothesis re-runs the function body many times within that call. Reverted to a plain function (`build_mock_client`) in `conftest.py`, imported directly by both files rather than fixture-injected — avoids Hypothesis's fixture detection entirely while still being one shared, non-duplicated helper. Re-verified: `pytest` 9/9 passed, `ruff check` clean (2 import-order findings auto-fixed), `mypy` clean (13 files).
+**Context**: Code Generation Part 2, Chunk 4/17, revised post-generation, pre-approval. The Hypothesis health-check catch is a good example of why "run it, don't just write it" matters — the fixture conversion looked like a pure readability improvement and would have silently broken property-test correctness guarantees if not executed.
+
+---
